@@ -6,3 +6,9 @@ The Golang corpus does not include a native debugger.  It is possible to attach 
 
 ## Delve
 
+[derekparker/delve](https://github.com/derekparker/delve) is a third party project that offers a comprehensive gdb-like, yet go-aware debugger.  We won't reiterate the description or documentation here, but if you are looking for a way to debug a nasty problem, Delve does a pretty decent job.
+
+### A few helpful tips
+
+You can run your go program with arguments (similar to gdb's "set arg") using the "--" parameter, as per [here](https://github.com/derekparker/delve/wiki/Usage#passing-arguments)
+
