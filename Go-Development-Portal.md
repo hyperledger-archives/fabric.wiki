@@ -12,3 +12,6 @@ The Golang corpus does not include a native debugger.  It is possible to attach 
 
 You can run your go program with arguments (similar to gdb's "set arg") using the "--" parameter, as per [here](https://github.com/derekparker/delve/wiki/Usage#passing-arguments)
 
+## Forcing a stack trace in a hung program
+
+`kill -ABRT` is a useful way to generate a stack trace of all goroutines, helpful if your program appears hung.
