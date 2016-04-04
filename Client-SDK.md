@@ -1,4 +1,4 @@
-Issue https://github.com/hyperledger/fabric/issues/960
+[Issue #960](https://github.com/hyperledger/fabric/issues/960)
 
 The current implementation of these functions requires a none-validating peer (NVP), which provides transaction, event, and some implicit wallet management APIs. 
 ![Current SDK](https://github.com/hyperledger/fabic/docs/wiki-images/sdk-current.png)
