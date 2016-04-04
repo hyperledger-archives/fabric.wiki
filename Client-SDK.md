@@ -8,7 +8,7 @@ As shown above, the app calls NVP through REST API (eg invoke transaction). The 
 To address the above stories, which covers client API, thin client, transaction confidentiality, and wallet management, we may group these functions in an SDK providing native APIs for application to use on 1 side and gRPC to Endorsers (new name for validator without consensus) directly on the other side without having to go through NVP. The key motivation for this design is to reduce the latency going through REST and multiple gRPC hops. Since this model allows the application to use the SDK directly in the same process, it provides better security in managing user-certificate mapping with user-authentication.
 
 The SDK may be predicted as follow:
-![Current SDK](https://github.com/hyperledger/fabic/docs/wiki-images/sdk-future.png)
+![Future SDK](https://github.com/hyperledger/fabic/docs/wiki-images/sdk-future.png)
 
 Basically this SDK rips out the capabilities from NVP and rolls them into library. Of course with additional work on the wallet management as specified below, but the capabilities on transaction and event handling should stay in tact. The native API layer provide Node.js and Java bindings through gRPC to the SDK library.
 
