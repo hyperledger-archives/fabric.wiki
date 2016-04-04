@@ -1,3 +1,3 @@
-Welcome to the obc-peer wiki!
+Welcome to the fabric wiki!
 
-* [Go Development Portal](https://github.com/openblockchain/obc-peer/wiki/Go-Development-Portal)
+* [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
