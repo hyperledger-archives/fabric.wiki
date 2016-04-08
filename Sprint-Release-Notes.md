@@ -1,5 +1,12 @@
 ### Changes in the current sprint effecting the external APIs or system behavior
 
+
+##### 4/07/2016 commit 33bc136 changed chaincode interface
+1. Invoke Transaction calls chaincode `Invoke` function
+2. Query Transaction calls chaincode `Query` function
+Please see [examples](https://github.com/hyperledger/fabric/tree/master/examples/chaincode/go) for more detail
+
+
 ##### 3/31/2016 POST /chaincode REST endpoint added (Sprint 2)
 
 The /chaincode endpoint was added to replace the original /devops/deploy, /devops/invoke, and /devops/query endpoints, which are now deprecated. Please see the documentation here for further explanation and examples.
