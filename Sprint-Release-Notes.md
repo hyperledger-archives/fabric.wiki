@@ -2,8 +2,9 @@
 
 
 ##### 4/07/2016 commit 33bc136 changed chaincode interface
-1. Invoke Transaction calls chaincode `Invoke` function
-2. Query Transaction calls chaincode `Query` function
+1. Deploy Transaction calls chaincode `Init` function
+2. Invoke Transaction calls chaincode `Invoke` function
+3. Query Transaction calls chaincode `Query` function
 Please see [examples](https://github.com/hyperledger/fabric/tree/master/examples/chaincode/go) for more detail
 
 
