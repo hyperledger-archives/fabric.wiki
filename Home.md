@@ -1,5 +1,4 @@
 Welcome to the fabric wiki!
-___
 
 * [Sprint-Release-Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
 ___
