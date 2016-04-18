@@ -54,4 +54,5 @@ http://www.eclipse.org/downloads/packages/eclipse-ide-java-ee-developers/mars2
  * Type in the GOPath location in the Directory field
  * Click on Finish
  
+
  Any source code in GOPath/src is accesssible to debug and run in Eclipse 
