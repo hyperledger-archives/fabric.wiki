@@ -4,10 +4,10 @@
 * [People working on Hyperledger](People)
 
 ### Projects
-* [Projects on Hyperledger]
+* [Projects on Hyperledger](Projects)
 
 ### Legal and Regulatory
-* [Legal and Regulatory Issues on Hyperledger]
+* [Legal and Regulatory Issues on Hyperledger](Legal)
 
 ### Sprints
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
