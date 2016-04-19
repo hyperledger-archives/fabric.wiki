@@ -1,1 +1,3 @@
-* [Joseph Wang](https://www.linkedin.com/in/joseph-wang-8583a12) - Bitquant Research Laboratories (Asia) Limited - Interested in using hyperledger for trade finance (particularly between China and Africa) and loan documentation for SME/trade lending.  Also working on legal and regulatory issues.
+[Home](Home)
+
+* [Joseph Wang](https://www.linkedin.com/in/joseph-wang-8583a12) - Bitquant Research Laboratories (Asia) Limited - Interested in using hyperledger for trade finance (particularly between China and Africa) and loan documentation for SME/trade lending.  Also working on legal and regulatory issues.  See [Blog](http://bitquant.wordpress.com), [Github](http://www.github.com/joequant/bitquant) and [Quora](https://www.quora.com/profile/Joseph-Wang-9)
