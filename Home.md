@@ -1,4 +1,7 @@
 ##Fabric Wiki
+### Community
+* [Hyperledger technical mailing list](https://lists.hyperledger.org/mailman/listinfo/hyperledger-technical-discuss)
+* [Hyperledger slack chat room](https://hyperledgerproject.slack.com/)
 
 ### People 
 * [People working on Hyperledger](People)
@@ -22,3 +25,6 @@
 
 ### Development
 * [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
+
+### Background
+* [Resources on blockchain](Blockchain)
