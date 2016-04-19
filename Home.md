@@ -3,6 +3,9 @@
 * [Hyperledger technical mailing list](https://lists.hyperledger.org/mailman/listinfo/hyperledger-technical-discuss)
 * [Hyperledger slack chat room](https://hyperledgerproject.slack.com/)
 
+### Coding 
+* [Coding information on HyperLedger]
+
 ### People 
 * [People working on Hyperledger](People)
 
