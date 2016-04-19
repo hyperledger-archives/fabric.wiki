@@ -1,0 +1,4 @@
+Resources
+* [Hong Kong Smart Contracts](https://github.com/joequant/bitquant/tree/master/smart-contracts) - Javascript smart contracts to be integrated into hyperledger fabric.  See also (https://github.com/joequant/bitquant/blob/master/smart-contracts/NOTES.md)
+* [Cofounders](https://github.com/joequant/cofounders/legal) - Another approach to computational contracts with Singapore based contracts that can be added to hyperledger.
+* [Blockchain court case](https://bitquant.wordpress.com/2016/04/06/licensed-money-lender-8112015/) Notes on the first court case in which blockchain lending was involved.  This court case is significant in that a smart contract to be used with blockchain was entered into evidence, and also the documents submitted to court are to be permanently archived on the blockchain.
