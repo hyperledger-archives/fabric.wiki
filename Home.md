@@ -4,7 +4,7 @@
 * [Hyperledger slack chat room](https://hyperledgerproject.slack.com/)
 
 ### Coding 
-* [Coding information on HyperLedger]
+* [Coding information on HyperLedger](Coding)
 
 ### People 
 * [People working on Hyperledger](People)
