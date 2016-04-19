@@ -1,5 +1,14 @@
 ##Fabric Wiki
 
+### People 
+* [People working on Hyperledger]
+
+### Projects
+* [Projects on Hyperledger]
+
+### Legal and Regulatory
+* [Legal and Regulatory Issues on Hyperledger]
+
 ### Sprints
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
 
