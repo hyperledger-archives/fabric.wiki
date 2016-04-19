@@ -1,7 +1,7 @@
 ##Fabric Wiki
 
 ### People 
-* [People working on Hyperledger]
+* [People working on Hyperledger](People)
 
 ### Projects
 * [Projects on Hyperledger]
