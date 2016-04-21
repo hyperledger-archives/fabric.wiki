@@ -8,5 +8,5 @@
 ##Projects Using Hyperledger
 Below is a list of open source projects that use Hyperledger:
 
-- [Marbles](https://github.com/IBM-Blockchain/marbles) - Simplest asset trading demonstration where users create/delete/trade marbles. _node.js_
-- [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - Demonstration of business to business lending. _node.js_
+- [Marbles](https://github.com/IBM-Blockchain/marbles) - _node.js_ Simplistic asset trading demonstration where users create/delete/trade/request marbles.
+- [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - _node.js_ Demonstration of business to business lending.
