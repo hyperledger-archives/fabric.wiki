@@ -3,3 +3,10 @@
 * [#1150](../issues/1150) - Create hyperledger table example
 * [#1151](../issues/1151) - Create web based REST injector
 * [#1166](../issues/1166) - Hyperledger continuous integration
+
+
+##Projects Using Hyperledger
+Below is a list of open source projects that use Hyperledger:
+
+- [Marbles](https://github.com/IBM-Blockchain/marbles) - Simplest asset trading demonstration where users create/delete/trade marbles. _node.js_
+- [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - Demonstration of business to business lending. _node.js_
