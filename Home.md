@@ -16,10 +16,10 @@
 ### Legal and Regulatory
 * [Legal and Regulatory Topics for Hyperledger Fabric](Legal)
 
-### Sprints
+### Release Notes
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
 
-### System Administrator
+### Images
 * [Docker Images](https://github.com/hyperledger/fabric/wiki/Docker-Images)
 
 ### Proposals
