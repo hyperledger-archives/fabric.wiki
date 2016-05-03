@@ -5,16 +5,16 @@
 * Hyperledger also has a slack chat room at [https://hyperledgerproject.slack.com/](https://hyperledgerproject.slack.com/).  To join, please sign up at [http://slack.hyperledger.org](http://slack.hyperledger.org)
 
 ### Coding 
-* [Coding information on HyperLedger](Coding)
+* [Coding information on HyperLedger Fabric](Coding)
 
 ### People 
-* [People working on Hyperledger](People)
+* [People working on Hyperledger Fabric](People)
 
 ### Implementations
 * [Implementations of Hyperledger Fabric](Implementations)
 
 ### Legal and Regulatory
-* [Legal and Regulatory Issues on Hyperledger](Legal)
+* [Legal and Regulatory Issues on Hyperledger Fabric](Legal)
 
 ### Sprints
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
