@@ -14,7 +14,7 @@
 * [Implementations of Hyperledger Fabric](Implementations)
 
 ### Legal and Regulatory
-* [Legal and Regulatory Issues on Hyperledger Fabric](Legal)
+* [Legal and Regulatory Topics for Hyperledger Fabric](Legal)
 
 ### Sprints
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
