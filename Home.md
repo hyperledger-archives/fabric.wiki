@@ -10,8 +10,8 @@
 ### People 
 * [People working on Hyperledger](People)
 
-### Projects
-* [Projects on Hyperledger](Projects)
+### Implementations
+* [Implementations of Hyperledger Fabric](Implementations)
 
 ### Legal and Regulatory
 * [Legal and Regulatory Issues on Hyperledger](Legal)
