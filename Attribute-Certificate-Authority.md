@@ -53,7 +53,7 @@ a. This will not break any legacy stuff
 
 1. FetchAttribute
  
-_rpc FetchAttributes(ACAFetchAttrReq) returns (ACAFetchAttrResp);
+rpc FetchAttributes(ACAFetchAttrReq) returns (ACAFetchAttrResp);
 
 message ACAFetchAttrReq {
     google.protobuf.Timestamp ts = 1;
@@ -67,7 +67,7 @@ message ACAFetchAttrResp {
     	FAILURE = 100;
 	}
     StatusCode status = 1;
-}_
+}
 
 2. RequestAttribute
 
