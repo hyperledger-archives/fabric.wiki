@@ -30,10 +30,12 @@ ACA will have a DB to hold attributes for each user and affiliation. This DB wil
 a. Batch size (i.e. how many TCerts)
 b. ECert 
 c. List of attributes i.e.
+
     i. Company:IBM
    ii. Position: Software Engineer
 2. TCA sends under TLS a request to ACA to get those attributes:
 a. RequestAttributes() this request contains:
+
      i. ECert 
     ii. Company:Hash(IBM)
    iii. Position: hash(Superman)
