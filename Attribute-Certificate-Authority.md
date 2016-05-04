@@ -1,6 +1,6 @@
 # Attribute Certificate Authority
 
-To support Attribute Based Access Control (ABAC) the user has to pass a set of attributes during TCert creation, this attributes will be used during transaction execution to allow the user execute or not execute a code. A mechanism to validate the ownership of attributes is required in order of prove is the attributes passed by the user are correct or not. The Attribute Certificate Authority (ACA) is responsible of validate attributes and returns an ACert (Attribute Certificate) with valid attributes.
+To support Attribute Based Access Control (ABAC) the user has to pass a set of attributes during TCert creation, this attributes will be used during transaction execution to allow the user execute or not execute a code. A mechanism to validate the ownership of attributes is required in order to prove if the attributes passed by the user are correct or not. The Attribute Certificate Authority (ACA) is responsible of validates attributes and returns an ACert (Attribute Certificate) with valid attributes.
 
 ACA will have a DB to hold attributes for each user and affiliation. This DB will be encrypted.
 
