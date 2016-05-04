@@ -27,23 +27,20 @@ ACA will have a DB to hold attributes for each user and affiliation. This DB wil
 ### During TCert generation
 
 1. When the user needs TCerts to generate a transaction the user requests a batch of TCerts to the TCA, and provides: 
-a. Batch size (i.e. how many TCerts)
-b. ECert 
-c. List of attributes i.e.
-
-    i. Company:IBM
-   ii. Position: Software Engineer
+   * Batch size (i.e. how many TCerts)
+   * ECert 
+   * List of attributes i.e. Company:IBM
+   * Position: Software Engineer
 2. TCA sends under TLS a request to ACA to get those attributes:
 a. RequestAttributes() this request contains:
-
-     i. ECert 
-    ii. Company:Hash(IBM)
-   iii. Position: hash(Superman)
-     v. Signed with TCA private key
+     * ECert 
+     * Company:Hash(IBM)
+     * Position: hash(Superman)
+     * Signed with TCA private key
 3. ACA performs a lookup in his internal DB and is going to reply one of the following ***:
-a. You do not have any of those attributes (error)
-b. You have all attributes – returns X.509 certificate with all those attributes and the ECert public key inside the certificate.
-c. You have a subset of the requested attributes. We will still return an x.509 certificate with just the subset.
+     * You do not have any of those attributes (error)
+     * You have all attributes – returns X.509 certificate with all those attributes and the ECert public key inside the certificate.
+     * You have a subset of the requested attributes. We will still return an x.509 certificate with just the subset.
 3.  TCA checks validity period for attributes and updates the list by eliminating those that are expired. Then it will check for case b and c how many (and which ones) of the attributes the user will actually received inside each TCert. This information needs to be returned to the user so the user can decide if the TCerts are useful to him or if he needs to perform further actions (i.e. issue a refreshAttributes command and request a new batch, throw and error or make use of the TCerts as they are).
 4.  TCA could have other criteria/rule to update the valid list of attributes
 a. This will not break any legacy stuff 
@@ -57,7 +54,7 @@ a. This will not break any legacy stuff
 ### gRPC ACA API
 
 1. FetchAttributes
-     
+    
     rpc FetchAttributes(ACAFetchAttrReq) returns (ACAFetchAttrResp);
     
     message ACAFetchAttrReq {
@@ -120,6 +117,6 @@ a. This will not break any legacy stuff
     
 ### Assumptions
 
-1. An Attribute Certificate Authority (ACA) was incorporated to the Membership Services temporarily in order to allow us to mandate how to communicate with it. 
+1. An Attribute Certificate Authority (ACA) has been incorporated to the Membership Services temporarily in order to allow us to mandate how to communicate with it. 
 2. Currently we are fetching attributes from the configuration file (membersrvc.yml).
 3. Refresh attributes is not implemented yet instead we are refreshing the attributes in each RequestAttribute invocation.
