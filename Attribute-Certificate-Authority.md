@@ -12,10 +12,6 @@ ACA will have a DB to hold attributes for each user and affiliation. This DB wil
 )_
 6. valid to _(The timestamp to which the attribute is valid)_
 
-### ACA API
-
-
-
 ## FLOW
 
 ![ACA flow](https://raw.githubusercontent.com/andresgaragiola/fabric/ABAC/docs/images/aca_flow.jpg)
@@ -52,6 +48,50 @@ a. This will not break any legacy stuff
 5.  TCA creates TCerts and populates it with valid attributes
 6.  TCA encrypts the attributes with the keys derived from the Preky tree
 7.  TCA returns the batch of TCert (all TCerts in the batch have the same attributes and the validity period is the same for the entire batch)
+
+### gRPC ACA API
+
+1. FetchAttribute
+ 
+_rpc FetchAttributes(ACAFetchAttrReq) returns (ACAFetchAttrResp);
+
+message ACAFetchAttrReq {
+    google.protobuf.Timestamp ts = 1;
+    Cert eCert = 2;
+    Signature signature = 3; 
+}
+
+message ACAFetchAttrResp {
+	enum StatusCode {
+    	SUCCESS = 000;
+    	FAILURE = 100;
+	}
+    StatusCode status = 1;
+}_
+
+2. RequestAttribute
+
+_rpc RequestAttributes(ACAAttrReq) returns (ACAAttrResp);
+
+message ACAAttrReq {
+    google.protobuf.Timestamp ts = 1;
+    Identity id = 2;
+    Cert eCert = 3;
+    repeated TCertAttributeHash attributes = 4; // array with the pairs key/value-hash of each attribute.
+    Signature signature = 5; 
+}
+
+message ACAAttrResp {
+	enum StatusCode {
+    	FULL_SUCCESSFUL     = 000;
+    	PARTIAL_SUCCESSFUL  = 001;
+    	NO_ATTRIBUTES_FOUND = 010;
+    	FAILURE				= 100;
+	}
+    StatusCode status = 1;
+    Cert cert = 2;
+    Signature signature = 3; 
+}_
 
 ### Assumptions
 
