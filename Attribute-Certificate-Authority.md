@@ -18,6 +18,8 @@ ACA will have a DB to hold attributes for each user and affiliation. This DB is 
 
 ## FLOW
 
+![ACA flow](https://raw.githubusercontent.com/andresgaragiola/fabric/ABAC/docs/images/aca_flow.jpg)
+
 ### During ECert generation
  
 1. User requests an ECert to ECA 
