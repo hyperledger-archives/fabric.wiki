@@ -13,6 +13,11 @@
 * https://github.com/joequant/hyperledger
 * https://github.com/yeasy/docker-hyperledger
 
+
+### Open Source Projects Built on Hyperledger Fabric
+* [Marbles](https://github.com/IBM-Blockchain/marbles) - _node.js_ Simplistic asset trading demonstration where users create/delete/trade/request marbles.
+* [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - _node.js_ Demonstration of business to business lending.
+
 ### Development
 * [Contribution](CONTRIBUTION.md)
 * [Install](INSTALL.md)
