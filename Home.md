@@ -13,17 +13,10 @@
 * https://github.com/joequant/hyperledger
 * https://github.com/yeasy/docker-hyperledger
 
-### Coding 
-* [Coding information on HyperLedger Fabric](Coding)
-
-### People 
-* [People working on Hyperledger Fabric](People)
-
-### Implementations
-* [Implementations of Hyperledger Fabric](Implementations)
-
-### Legal and Regulatory
-* [Legal and Regulatory Topics for Hyperledger Fabric](Legal)
+### Development
+* [Contribution](CONTRIBUTION.md)
+* [Install](INSTALL.md)
+* [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
 
 ### Release Notes
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
@@ -33,8 +26,11 @@
 * [Access Control Specification](https://github.com/hyperledger/fabric/wiki/Access-Control-Specification)
 * [A Possible New Architecture for Hyperledger](Possible-Hyperledger-Architecture.md)
 
-### Development
-* [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
+### People 
+* [People working on Hyperledger Fabric](People)
+
+### Legal and Regulatory
+* [Legal and Regulatory Topics for Hyperledger Fabric](Legal)
 
 ### Background
 * [Resources on blockchain](Blockchain)
