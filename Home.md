@@ -4,6 +4,15 @@
 * The Hyperledger technical mailing list is [hyperledger-technical-discuss@lists.hyperledger.org](https://lists.hyperledger.org/mailman/listinfo/hyperledger-technical-discuss).  
 * Hyperledger also has a slack chat room at [https://hyperledgerproject.slack.com/](https://hyperledgerproject.slack.com/).  To join, please sign up at [http://slack.hyperledger.org](http://slack.hyperledger.org)
 
+### Unofficial Community SDKs
+* [Python](https://github.com/yeasy/hyperledger-py)
+* [Java](https://github.com/GrapeBaBa/hyperledger-java)
+* [Node.js](https://github.com/IBM-Blockchain/ibm-blockchain-js)
+
+### Unofficial Community Docker Images
+* https://github.com/joequant/hyperledger
+* https://github.com/yeasy/docker-hyperledger
+
 ### Coding 
 * [Coding information on HyperLedger Fabric](Coding)
 
