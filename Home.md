@@ -36,6 +36,3 @@
 
 ### Legal and Regulatory
 * [Legal and Regulatory Topics for Hyperledger Fabric](Legal)
-
-### Background
-* [Resources on blockchain](Blockchain)
