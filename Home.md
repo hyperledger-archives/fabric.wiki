@@ -13,6 +13,9 @@
 * https://github.com/joequant/hyperledger
 * https://github.com/yeasy/docker-hyperledger
 
+### Unofficial Community Tools
+* [Chaintool](https://github.com/ghaskins/chaintool)
+
 
 ### Open Source Projects Built on Hyperledger Fabric
 * [Marbles](https://github.com/IBM-Blockchain/marbles) - _node.js_ Simplistic asset trading demonstration where users create/delete/trade/request marbles.
