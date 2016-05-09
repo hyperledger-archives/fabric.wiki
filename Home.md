@@ -19,9 +19,6 @@
 ### Release Notes
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
 
-### Images
-* [Docker Images](https://github.com/hyperledger/fabric/wiki/Docker-Images)
-
 ### Proposals
 * [Client SDK Specification](https://github.com/hyperledger/fabric/wiki/Client-SDK)
 * [Access Control Specification](https://github.com/hyperledger/fabric/wiki/Access-Control-Specification)
