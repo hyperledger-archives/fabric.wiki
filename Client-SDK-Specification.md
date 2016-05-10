@@ -1,6 +1,6 @@
 [Issue #960](https://github.com/hyperledger/fabric/issues/960)
 
-The current implementation of these functions requires a none-validating peer (NVP), which provides transaction, event, and some implicit wallet management APIs. 
+The current implementation of these functions requires a non-validating peer (NVP), which provides transaction, event, and some implicit wallet management APIs. 
 ![Current SDK](https://github.com/hyperledger/fabric/blob/master/docs/wiki-images/sdk-current.png)
 
 As shown above, the app calls NVP through REST API (eg invoke transaction). The request arrives at the `HTTP` service, which gRPCs to the `devops` service. The `devops` service constructs the transaction, signs it, and gRPCs it to VP (or NVP where it runs on).
