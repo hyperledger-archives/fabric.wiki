@@ -13,3 +13,10 @@ The SDK may be predicted as follow:
 Basically this SDK rips out the capabilities from NVP and rolls them into library. Of course with additional work on the wallet management as specified below, but the capabilities on transaction and event handling should stay in tact. The native API layer provide Node.js and Java bindings through gRPC to the SDK library.
 
 The alternative model would be to implement the SDK natively in Node.js and Java and gRPC to the Endorsers. This would avoid an extra hop in gRPC, but the cost of reimplementing the NVP capabilities existing in Go is quite high, especially doing that in 2 languages. Another alternative would be to look into Go binding to Java and JavaScript, which would have to go through C and quite convoluted code.
+
+May 11/2016 update:
+------------------
+The alternative model described above is preferred and now being worked on.  Even though it is more work, it is better for the end user to have a pure language model.  The 1st SDK client being worked on is for node.js and can be found in the fabric/sdk/node directory.  There is a README.md with an overall description of the API.  The interactions with membership services is working, and the transaction path is currently being worked on.  This should be complete in a couple of weeks, so you can watch fabric/sdk/node for changes.
+
+Once this is complete, hopefully others can help with the client SDK for other languages, following the node.js SDK as a model.  The desire is that other languages look much like the node.js API, except where it makes sense to diverge for some language-specific reason.
+ 
