@@ -1,4 +1,4 @@
-# Custom Events
+
 @muralisrini and @pmullaney
 
 [issue 1129](https://github.com/hyperledger/fabric/issues/1129)
