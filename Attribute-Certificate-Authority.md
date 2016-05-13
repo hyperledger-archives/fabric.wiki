@@ -52,7 +52,8 @@ a. This will not break any legacy stuff
 ### gRPC ACA API
 
 1. FetchAttributes
-    
+
+```
     rpc FetchAttributes(ACAFetchAttrReq) returns (ACAFetchAttrResp);
     
     message ACAFetchAttrReq {
@@ -68,10 +69,11 @@ a. This will not break any legacy stuff
 	    }
         StatusCode status = 1; 
     }
+```
 
 2. RequestAttributes
 
-
+```
     rpc RequestAttributes(ACAAttrReq) returns (ACAAttrResp);
 
     message ACAAttrReq {
@@ -90,18 +92,19 @@ a. This will not break any legacy stuff
     	    FAILURE	          = 100;
     	 }
         StatusCode status = 1;
-        Cert cert = 2;									 // ACert with the owned attributes.
-        Signature signature = 3; 						 // Signed using the ACA private key.
+        Cert cert = 2;                  // ACert with the owned attributes.
+        Signature signature = 3;        // Signed using the ACA private key.
     }
+```
 
 3. RefreshAttributes
 
-
+```
     rpc RefreshAttributes(ACARefreshReq) returns (ACARefreshResp);
 
     message ACARefreshAttrReq {
         google.protobuf.Timestamp ts = 1;
-        Cert eCert = 2;									// ECert of the involved user.	
+        Cert eCert = 2;                              // ECert of the involved user.	
         Signature signature = 3;                     // Signed using enrollPrivKey
     }
 
@@ -112,7 +115,8 @@ a. This will not break any legacy stuff
 	    }
         StatusCode status = 1;
     }
-    
+```
+
 ### Assumptions
 
 1. An Attribute Certificate Authority (ACA) has been incorporated to the Membership Services temporarily in order to allow us to mandate how to communicate with it. 
