@@ -30,8 +30,8 @@
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
 
 ### Proposals
-* [Client SDK Specification](https://github.com/hyperledger/fabric/wiki/Client-SDK)
-* [Access Control Specification](https://github.com/hyperledger/fabric/wiki/Access-Control-Specification)
+* [Client SDK Specification](Client-SDK-Specification)
+* [Access Control Specification](Access-Control-Specification)
 
 ### People 
 * [People working on Hyperledger Fabric](People)
