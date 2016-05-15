@@ -22,8 +22,8 @@
 * [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - _node.js_ Demonstration of business to business lending.
 
 ### Development
-* [Contribution](CONTRIBUTION.md)
-* [Install](INSTALL.md)
+* [Contributing to the project](https://github.com/hyperledger/fabric/blob/master/CONTRIBUTING.md)
+* [Installing the development environment](https://github.com/hyperledger/fabric/blob/master/docs/dev-setup/install.md)
 * [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
 
 ### Release Notes
@@ -32,7 +32,6 @@
 ### Proposals
 * [Client SDK Specification](https://github.com/hyperledger/fabric/wiki/Client-SDK)
 * [Access Control Specification](https://github.com/hyperledger/fabric/wiki/Access-Control-Specification)
-* [A Possible New Architecture for Hyperledger](Possible-Hyperledger-Architecture.md)
 
 ### People 
 * [People working on Hyperledger Fabric](People)
