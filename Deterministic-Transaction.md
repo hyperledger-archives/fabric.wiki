@@ -11,8 +11,8 @@ When a transaction T arrives at a peer, the peer prepares T as follow:
 
 1. Verify T transactor's signature
 2. Speculatively execute T. This execution holds the result in a temporary buffer as implemented now. The peer collect the readset and the writeset, including the versions
-3. Set T<sub>1(/sub> = T + readset + writeset
-4. Broadcast T<sub>1(/sub>
+3. Set T<sub>1</sub> = T + readset + writeset
+4. Broadcast T<sub>1</sub>
 
 ### Endorsing Transaction
 
