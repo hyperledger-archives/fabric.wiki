@@ -1,4 +1,20 @@
 ##Fabric Wiki
+
+### Development
+* [Contributing to the project](https://github.com/hyperledger/fabric/blob/master/CONTRIBUTING.md)
+* [Installing the development environment](https://github.com/hyperledger/fabric/blob/master/docs/dev-setup/install.md)
+* [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
+
+### Release Notes
+* [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
+
+### Proposals
+* [Client SDK Specification](Client-SDK-Specification)
+* [Access Control Specification](Access-Control-Specification)
+* [Custom Events](Custom-Events-High-level-specification)
+* [System Chaincode](System-Chaincode-Specification)
+* [Deterministic Transaction](Deterministic-Transaction)
+
 ### Community
 
 * The Hyperledger technical mailing list is [hyperledger-technical-discuss@lists.hyperledger.org](https://lists.hyperledger.org/mailman/listinfo/hyperledger-technical-discuss).  
@@ -20,21 +36,3 @@
 ### Open Source Projects Built on Hyperledger Fabric
 * [Marbles](https://github.com/IBM-Blockchain/marbles) - _node.js_ Simplistic asset trading demonstration where users create/delete/trade/request marbles.
 * [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - _node.js_ Demonstration of business to business lending.
-
-### Development
-* [Contributing to the project](https://github.com/hyperledger/fabric/blob/master/CONTRIBUTING.md)
-* [Installing the development environment](https://github.com/hyperledger/fabric/blob/master/docs/dev-setup/install.md)
-* [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
-
-### Release Notes
-* [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
-
-### Proposals
-* [Client SDK Specification](Client-SDK-Specification)
-* [Access Control Specification](Access-Control-Specification)
-
-### People 
-* [People working on Hyperledger Fabric](People)
-
-### Legal and Regulatory
-* [Legal and Regulatory Topics for Hyperledger Fabric](Legal)
