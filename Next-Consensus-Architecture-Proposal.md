@@ -175,7 +175,7 @@ A method for obtaining a unique representation `tid` of a `tran-proposal` is use
 
 The submitting peer then sends the transaction (i.e., `tran-proposal`) to the endorsers for the chaincode concerned.  The endorsing peers are selected according to the interpretation of the policy and the availability of peers, known by the peers. For example, the transaction could be sent to *all* endorsers of a given `chaincodeID`.  That said, some endorsers could be offline, others may object and choose not to endorse the transaction. The submitting peer tries to satisfy the policy expression with the endorsers available. 
 
-The submitting peer `spID` sends the transaction to a endorser peer `epID` using the following message:
+The submitting peer `spID` sends the transaction to an endorsing peer `epID` using the following message:
 
 `<PROPOSE,tran-proposal,spSig>`
 
