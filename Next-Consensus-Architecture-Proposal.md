@@ -1,3 +1,5 @@
+Discuss and post comments [here](http://github.com/hyperledger/fabric/issues/1631).
+
 Authors: Christian Cachin, Konstantinos Christidis, Chet Murthy, Binh Nguyen and Marko Vukolić
 
 This page documents the architecture of a blockchain infrastructure with the roles of a blockchain peer separated into three roles. In common blockchain architectures (including Hyperledger fabric as of May 2016) these roles are unified (cf. *validating peer* in Hyperledger fabric).
