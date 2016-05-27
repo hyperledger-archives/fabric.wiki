@@ -14,6 +14,7 @@
 * [Custom Events](Custom-Events-High-level-specification)
 * [System Chaincode](System-Chaincode-Specification)
 * [Deterministic Transaction](Deterministic-Transaction)
+* [Next Consensus Architecture Proposal](Next-Consensus-Architecture-Proposal)
 
 ### Community
 
