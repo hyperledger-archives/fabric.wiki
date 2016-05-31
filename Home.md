@@ -15,6 +15,7 @@
 * [System Chaincode](System-Chaincode-Specification)
 * [Deterministic Transaction](Deterministic-Transaction)
 * [Next Consensus Architecture Proposal](Next-Consensus-Architecture-Proposal)
+* [Next Ledger Architecture Proposal](Next-Ledger-Architecture-Proposal)
 
 ### Community
 
