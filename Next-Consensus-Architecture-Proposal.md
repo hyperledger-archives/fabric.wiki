@@ -227,7 +227,7 @@ When an event `deliver(seqno, prevhash, blob)` occurs and a committing peer has 
     
 * It verifies that the dependencies (`blob.tran-proposal.verDep`) have not been violated meanwhile.
 
-Verification of dependencies can be implemented in different ways, according to a consistency property or "isolation guarantee" that is chosen for the state updates.  For example, once can provide **serializability** when for all keys in the readset and writeset, the current version in the state is still the same as the one in the readset, and all other transactions are rejected.  As another example, one can provide **snapshot isolation** when all keys in the writeset still have the same version as in the state as in the dependency data. The database literature contains many more isolation guarantees.
+Verification of dependencies can be implemented in different ways, according to a consistency property or "isolation guarantee" that is chosen for the state updates.  For example, one can provide **serializability** when for all keys in the readset and writeset, the current version in the state is still the same as the one in the readset, and all other transactions are rejected.  As another example, one can provide **snapshot isolation** when all keys in the writeset still have the same version as in the state as in the dependency data. The database literature contains many more isolation guarantees.
 
 **TODO:** Decide on an isolation guarantee.
     
