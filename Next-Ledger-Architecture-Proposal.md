@@ -1,0 +1,21 @@
+Discuss at 
+
+This page documents a proposal for a future ledger architecture based on community feedback. All input is welcome as the goal is to make this a community effort. 
+
+##### Table of Contents  
+[Motivation](#motivation)
+
+
+<a name="motivation"/>
+## Motivation
+The motivation for exploring a new ledger architecture is based on community feedback. While the existing ledger is able to support some (but not all) of the below requirements, we wanted to explore what a new ledger would look like given all that has been learned. Based on many discussions in the community over within Slack, GitHub, and the face to face hackathons, it is clear that there is a strong desire to support the below requirements.
+
+1. Point in time queries - The ability to query chaincode state at previous blocks and easily trace lineage **without** replaying transactions
+2. SQL like query language
+3. Data partitioning - The complete ledger may not reside on all nodes
+4. Cryptographically secure ledger - Data integrity without consulting other nodes
+5. Support consensus algorithms that require stochastic convergence. Pow, PoET
+6. Support for consensus algorithms that do not support stochastic convergence. PBFT
+7. Pruning - Ability to remove old transaction data as needed.
+8. Support separation of endorsement from consensus as described in the [Next Consensus Architecture Proposal](https://github.com/hyperledger/fabric/wiki/Next-Consensus-Architecture-Proposal). This implies that some peers may apply endorsed results to their ledger **without** executing transactions or viewing chaincode logic.
+
