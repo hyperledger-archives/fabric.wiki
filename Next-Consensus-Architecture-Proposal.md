@@ -43,7 +43,7 @@ There are three types of nodes:
 
 2. **Peer**: Peers may operate in three different roles depending on the context, and the same peer node may play multiple roles:
 
-    a. A **committing peer** commits the transactions and maintains the state. A committing peer that does does not also have the role of a submitting peer or an endorsing peer is called *read-only* peer.  
+    a. A **committing peer** commits the transactions and maintains the state. A committing peer that does not also have the role of a submitting peer or an endorsing peer is called *read-only* peer.  
     
     b. A **submitting peer** is a committing peer to which a client can directly connect to submit transactions, providing an interface between clients and the blockchain.
 
