@@ -4,6 +4,7 @@
 * [Contributing to the project](https://github.com/hyperledger/fabric/blob/master/CONTRIBUTING.md)
 * [Installing the development environment](https://github.com/hyperledger/fabric/blob/master/docs/dev-setup/install.md)
 * [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
+* [Go Performance Portal](https://github.com/hyperledger/fabric/wiki/Go-Performance-Portal)
 
 ### Release Notes
 * [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
