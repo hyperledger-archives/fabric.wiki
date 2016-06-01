@@ -1,6 +1,6 @@
 [Proposal Discussion](https://github.com/hyperledger/fabric/issues/1666)
 
-This page documents a proposal for a future ledger architecture based on community feedback. All input is welcome as the goal is to make this a community effort. 
+This page documents a proposal for a future ledger architecture based on community feedback. All input is welcome as the goal is to make this a community effort.
 
 ##### Table of Contents  
 [Motivation](#motivation)
