@@ -1,8 +1,9 @@
-This page is for links, articles, tips and tricks related to performance characterization, limitations and improvements for the Hyperledger fabric and Go-language chaincodes.
+This page is for links, articles, tips and tricks related to performance characterization, limitations and improvements for the Hyperledger Fabric and Go-language chaincodes.
 
-Included Articles
+Included Articles:
 * [Profiling the Hyperledger Fabric](#profiling-the-fabric)
-* [Cumulative Run-Time *Silos* in Go `pprof` CPU Profiles](#CPU-silos)
+* [Cumulative Run-Time Silos in Go `pprof` CPU Profiles](#CPU-silos)
+* [How to Reduce CPU Run-Time Spent in `runtime.morestack`](#morestack)
 
 ***
 
@@ -36,7 +37,7 @@ Profiles are analyzed with `go tool pprof` as well. Execute
 
     go tool pprof -help
 
-for some basic help. To get started, here is a simple script that I use to generate 3 reports from a profile file:
+for some basic help. To get started, here is a simple script that can be used to generate 3 reports from a profile file:
 
 1. A PDF version of the call graph of the most active routines
 2. A listing of the top routines by individual run-time
@@ -53,7 +54,7 @@ for some basic help. To get started, here is a simple script that I use to gener
     go tool pprof -top $1 > $2.top
     go tool pprof -top -cum $1 > $2.cum
 ```
-You may also be interested to read the article [Cumulative Run-Time *Silos* in Go `pprof` CPU Profiles](#CPU-silos) which describes a way to interpret the cumulative run times reported by the `pprof` tool.
+You may also be interested to read the article [Cumulative Run-Time Silos in Go `pprof` CPU Profiles](#CPU-silos) which describes a way to interpret the cumulative run times reported by the `pprof` tool.
 
 <a name=other-profiling></a>
 ## Other Profiling
@@ -70,7 +71,7 @@ does not work by default. Enabling the blocking profile requires a modification 
 
 ***
 <a name=CPU-silos></a>
-# Cumulative Run-Time *Silos* in Go `pprof` CPU Profiles
+# Cumulative Run-Time Silos in Go `pprof` CPU Profiles
 
 ## Introduction
 
@@ -84,7 +85,7 @@ Thus the total run-time is partitioned based on which routine is found at the bo
 
 These are the routines that may appear at the bottom of the call stack, and which parts of the execution they register. Note that this list was derived from empirical observation of profiles and reading the Go source code, and may not be exhaustive.
 
-* `runtime.goexit` Go goroutines start with a stack context that makes it appear that the routine was called from `runtime.goexit`. This way, when the roroutine "returns to its caller" the goroutine is cleaned up and terminated. Therefore the cumulative run-time for `runtime.goexit` records all of the CPU time spent in goroutines, including the `main` program which is also executed as a goroutine.
+* `runtime.goexit` Go goroutines start with a stack context that makes it appear that the routine was called from `runtime.goexit`. This way, when the goroutine "returns to its caller" the goroutine is cleaned up and terminated. Therefore the cumulative run-time for `runtime.goexit` records all of the CPU time spent in goroutines, including the `main` program which is also executed as a goroutine.
 
 * `runtime.mcall` This routine silos code that runs on a system stack associated with an operating system thread, outside the context of any goroutine. In our profiles almost all of the `runtime.mcall` silo is associatecd with `runtime.schedule`, the goroutine scheduler.
 
@@ -109,4 +110,66 @@ Similarly, if one wanted to focus on all of the system overhead *not* asscoiated
 
     go tool pprof -top -ignore=runtime.goexit pprof.XXX.samples.cpu.NNN.pb.gz
     
-The `runtime.morestack` partition is self contained. High cumulative percentages recorded under `runtime.morestack` suggest that the default goroutine stack size may be too small. Modifying the default stack size currently requires modifying the source code and rebuilding the Go `runtime` package.
+The `runtime.morestack` partition is self contained. High cumulative percentages recorded under `runtime.morestack` suggest that the default goroutine stack size may be too small. Modifying the default stack size currently requires modifying the source code and rebuilding the Go `runtime` package. As luck would have it, instructions for doing this just happen to appear [below](#morestack).
+
+***
+
+<a name=morestack></a>
+# How to Reduce CPU Run-Time Spent in `runtime.morestack`
+
+Go implements dynamic stack allocation for goroutines, and stack-capacity
+checking on most function calls. If a goroutine ever needs more stack space
+than its current allocation, `runtime.morestack` is the routine that arranges
+this. If you see large amounts of cumulative run-time spent in
+`runtime.morestack` in a CPU profile, the cause may well be the small amount of
+stack space that Go gives goroutines when they start, which is currently set
+at 2 KiB in Go 1.6.
+
+It is easy to change the default goroutine stack allocation as long as you are
+willing to rebuild Go, or at least rebuild the Go `runtime` package, from a
+source installation. Go does not currently provide a command, switch or
+environment variable to alter this setting.
+
+To change the default, look in your Go source installation directory in the
+file `src/runtime/stack.go` around line 71 for a line that looks like
+
+    _StackMin = 2048
+
+Change 2048 to a larger power-of-2, then rebuild/reinstall the `runtime` package
+by executing
+
+    go install -a
+
+from that directory.
+
+The chart below shows the benefit of going to an 8 KiB minimum stack size for
+both an IBM POWER8 (P8) and Intel Xeon (X86) standalone server running a
+[**busywork**](https://github.com/hyperledger/fabric/tree/master/tools/busywork)
+benchmark. Note that this is not a competitive comparison; It simply shows
+that for this benchmark, a greater than 10% throughput improvement is possible
+simply by increasing the default goroutine stack allocation.
+
+
+
+In the chart above, the shape of the curve for the POWER8 (P8) system is
+more-or-less expected. The shape of the X86 curve may or may not be real, as
+there is a moderate amount of run-to-run variability in the throughput
+measured by this benchmark.
+
+This is the **busywork** make target used to generate the above plots,
+executed from `fabric/tools/busywork/counters`:
+
+```
+.PHONY: sweepNoops
+sweepNoops:
+	for clients in 1 2 4 6 8 16 32 64; do \
+	    userModeNetwork -noops 4; \
+	    ./driver \
+	    	     -clients $$clients \
+		     -transactions $$(1024 / $$clients)) \
+		     -arrays 64 \
+		     -peerBurst 16 \
+		     ; \
+       done		     
+```
+
