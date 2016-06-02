@@ -166,10 +166,10 @@ executed from `fabric/tools/busywork/counters`:
 ```
 .PHONY: sweepNoops
 sweepNoops:
-	for clients in 1 2 4 6 8 16 32 64; do \
+	for clients in 1 2 4 8 16 32 64; do \
 	    userModeNetwork -noops 4; \
 	    ./driver \
-                     -clients $$clients \
+             -clients $$clients \
 		     -transactions $$(1024 / $$clients)) \
 		     -arrays 64 \
 		     -peerBurst 16 \
