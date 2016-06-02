@@ -16,8 +16,8 @@ The motivation for exploring a new ledger architecture is based on community fee
 2. SQL like query language
 3. Data partitioning - The complete ledger may not reside on all nodes
 4. Cryptographically secure ledger - Data integrity without consulting other nodes
-5. Support consensus algorithms that require stochastic convergence. PoW, PoET
-6. Support for consensus algorithms that do not support stochastic convergence. PBFT
+5. Support for consensus algorithms that provides immediate finality like PBFT
+6. Support consensus algorithms that require stochastic convergence like PoW, PoET
 7. Pruning - Ability to remove old transaction data as needed.
 8. Support separation of endorsement from consensus as described in the [Next Consensus Architecture Proposal](https://github.com/hyperledger/fabric/wiki/Next-Consensus-Architecture-Proposal). This implies that some peers may apply endorsed results to their ledger **without** executing transactions or viewing chaincode logic.
 
