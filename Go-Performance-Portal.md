@@ -149,7 +149,7 @@ benchmark. Note that this is not a competitive comparison; It simply shows
 that for this benchmark, a greater than 10% throughput improvement is possible
 simply by increasing the default goroutine stack allocation.
 
-
+![](https://cloud.githubusercontent.com/assets/11968347/15734405/0bd3e77e-2855-11e6-8a62-1458809ab0c8.png)
 
 In the chart above, the shape of the curve for the POWER8 (P8) system is
 more-or-less expected. The shape of the X86 curve may or may not be real, as
