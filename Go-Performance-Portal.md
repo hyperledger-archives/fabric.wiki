@@ -67,7 +67,7 @@ The blocking profile, for example
 
     go tool pprof http://localhost:6060/debug/run/pprof/block
 
-does not work by default. Enabling the blocking profile requires a modification of the source code to call `runtime.SetBlockProfileRate`.
+does not work by default. Enabling the blocking profile requires a modification of the source code to call `runtime.SetBlockProfileRate`. Issue [#1678](https://github.com/hyperledger/fabric/issues/1678) has been opened to address this.
 
 [More work/contributions needed here! I have not tried other profiling functions.]
 
