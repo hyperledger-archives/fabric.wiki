@@ -5,6 +5,10 @@ Included Articles:
 * [Cumulative Run-Time Silos in Go `pprof` CPU Profiles](#CPU-silos)
 * [How to Reduce CPU Run-Time Spent in `runtime.morestack`](#morestack)
 
+*All trademarks and registered trademarks that appear on this page are
+the property of their respective owners, and are used for identification
+purposes only*.
+
 ***
 
 <a name=profiling-the-fabric></a>
@@ -110,7 +114,7 @@ Similarly, if one wanted to focus on all of the system overhead *not* asscoiated
 
     go tool pprof -top -ignore=runtime.goexit pprof.XXX.samples.cpu.NNN.pb.gz
     
-The `runtime.morestack` partition is self contained. High cumulative percentages recorded under `runtime.morestack` suggest that the default goroutine stack size may be too small. Modifying the default stack size currently requires modifying the source code and rebuilding the Go `runtime` package. As luck would have it, instructions for doing this just happen to appear [below](#morestack).
+The `runtime.morestack` partition is self contained. High cumulative percentages recorded under `runtime.morestack` suggest that the default goroutine stack size may be too small. Modifying the default stack size currently requires modifying the source code and rebuilding the Go `runtime` package. As luck would have it, instructions for doing this happen to appear [below](#morestack).
 
 ***
 
@@ -147,9 +151,9 @@ both an IBM POWER8 (P8) and Intel Xeon (X86) standalone server running a
 [**busywork**](https://github.com/hyperledger/fabric/tree/master/tools/busywork)
 benchmark. Note that this is not a competitive comparison; It simply shows
 that for this benchmark, a greater than 10% throughput improvement is possible
-simply by increasing the default goroutine stack allocation.
+for both systems simply by increasing the default goroutine stack allocation.
 
-![](https://cloud.githubusercontent.com/assets/11968347/15734405/0bd3e77e-2855-11e6-8a62-1458809ab0c8.png)
+![Benefit of increasing Go runtime._StackMin for the Hyperledger Fabric](https://cloud.githubusercontent.com/assets/11968347/15734405/0bd3e77e-2855-11e6-8a62-1458809ab0c8.png)
 
 In the chart above, the shape of the curve for the POWER8 (P8) system is
 more-or-less expected. The shape of the X86 curve may or may not be real, as
@@ -165,11 +169,10 @@ sweepNoops:
 	for clients in 1 2 4 6 8 16 32 64; do \
 	    userModeNetwork -noops 4; \
 	    ./driver \
-	    	     -clients $$clients \
+                     -clients $$clients \
 		     -transactions $$(1024 / $$clients)) \
 		     -arrays 64 \
 		     -peerBurst 16 \
 		     ; \
        done		     
 ```
-
