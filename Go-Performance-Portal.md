@@ -71,6 +71,22 @@ does not work by default. Enabling the blocking profile requires a modification 
 
 [More work/contributions needed here! I have not tried other profiling functions.]
 
+## CPU Profiling With **busywork**
+
+The Hyperledger Fabric
+[busywork](https://github.com/hyperledger/fabric/tree/master/tools/busywork/README.md)
+tools include the
+[pprofClient](https://github.com/hyperledger/fabric/blob/master/tools/busywork/bin/pprofClient)
+script that can help automate profile collection.
+Although
+[pprofClient](https://github.com/hyperledger/fabric/blob/master/tools/busywork/bin/pprofClient)
+is easiest to use with peer networks that are created by **busywork**, it does
+support profiling arbitrary peer networks.
+**busywork** test drivers also support automatic execution of
+[pprofClient](https://github.com/hyperledger/fabric/blob/master/tools/busywork/bin/pprofClient)
+as part of a test. See for example the `-pprofClient` option of the
+[`busywork/counters/driver`](https://github.com/hyperledger/fabric/blob/master/tools/busywork/counters/driver)
+script.
 
 
 ***
