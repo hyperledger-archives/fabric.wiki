@@ -165,19 +165,15 @@ Recall that the state consists of key/value (k/v) pairs.  All k/v entries are ve
 
 Then:
 
-   `tran-proposal := (spID,clientID,chaincodeID,txPayload,stateUpdate,verDep)`
+   `tran-proposal := (spID,clientID,chaincodeID,HASH(txPayload),stateUpdate,verDep)`
 
-**Alternative design:** *Instead of `txPayload`, put `HASH(txPayload)` into `tran-proposal`.*
-
-**TODO:** Decide on `txPayload` vs. `HASH(txPayload)`.
-
-A method for obtaining a unique representation `tid` of a `tran-proposal` is used by all nodes.  The `tid` could be a cryptographic hash of `tran-proposal`.
+Cryptographic hash of `tran-proposal` is used by all nodes as a unique transaction identifier (`tid=HASH(tran-proposal)`).
 
 The submitting peer then sends the transaction (i.e., `tran-proposal`) to the endorsers for the chaincode concerned.  The endorsing peers are selected according to the interpretation of the policy and the availability of peers, known by the peers. For example, the transaction could be sent to *all* endorsers of a given `chaincodeID`.  That said, some endorsers could be offline, others may object and choose not to endorse the transaction. The submitting peer tries to satisfy the policy expression with the endorsers available. 
 
 The submitting peer `spID` sends the transaction to an endorsing peer `epID` using the following message:
 
-`<PROPOSE,tran-proposal,spSig>`
+`<PROPOSE,txPayload,tran-proposal,spSig>`
 
 where `spSig` is the signature of the submitting peer (with id `tran-proposal.spID`) on `tran-proposal`. 
 
@@ -191,7 +187,11 @@ Finally, the submitting peer stores `tran-proposal` and `tid` in memory and wait
 
 When a transaction in `tran-proposal` is delivered to a connected endorsing peer for the chaincode `tran-proposal.chaincodeID` by means of a `PROPOSE` message, the endorsing peer performs the following steps:
 
-* The endorsing peer simulates the transaction and verifies that the state update and dependency information are correct. If everything is valid, the peer digitally signs the statement `(TRANSACTION-VALID, tid)` producing signature `epSig`. The endorsing peer then sends `<TRANSACTION-VALID, tid,epSig> message to the submitting peer (`tran-proposal.spID`). 
+* Endorser checks whether `txPayload` matches the corresponding hash contained within `tran-proposal` and if `spSig` verifies. If not, the endorser discards the `PROPOSE` message.  
+
+**TODO** Decide on the necessity of `spSig` verification above (in case there is authenticated point-to-point communication over TLS as in HL as of May 2016).
+
+* If the above check succeeds, the endorser simulates the transaction (using `txPayload`) and verifies that the state update and dependency information are correct. If everything is valid, the peer digitally signs the statement `(TRANSACTION-VALID, tid)` producing signature `epSig`. The endorsing peer then sends `<TRANSACTION-VALID, tid,epSig>` message to the submitting peer (`tran-proposal.spID`). 
 
     Notice that the above assumes that an endorsing peer maintains the state (i.e., runs as committing peer as well). In case the endorsing peer for a given chaincode is not also a committing peer, the endorsing peer endorses (validates) `tran-proposal` without referring to state. Notice that such an endorsing peer cannot verify `tran-proposal.stateUpdate` or `tran-proposal.verDep`. In practice, chaincodes and their respective endorsement policies may refer to a mixture of endorsing peers that are also committing peers and other endorsing peers that do not maintain the state. 
 
