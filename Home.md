@@ -21,7 +21,7 @@
 ### Community
 
 * The Hyperledger technical mailing list is [hyperledger-technical-discuss@lists.hyperledger.org](https://lists.hyperledger.org/mailman/listinfo/hyperledger-technical-discuss).  
-* Hyperledger also has a slack chat room at [https://hyperledgerproject.slack.com/](https://hyperledgerproject.slack.com/).  To join, please sign up at [http://slack.hyperledger.org](http://slack.hyperledger.org)
+* Hyperledger also has a slack chat room at [https://hyperledgerproject.slack.com/](https://hyperledgerproject.slack.com/). To join, please sign up at [http://slack.hyperledger.org](http://slack.hyperledger.org)
 
 ### Unofficial Community SDKs
 * [Python](https://github.com/yeasy/hyperledger-py)
@@ -37,5 +37,5 @@
 
 
 ### Open Source Projects Built on Hyperledger Fabric
-* [Marbles](https://github.com/IBM-Blockchain/marbles) - _node.js_ Simplistic asset trading demonstration where users create/delete/trade/request marbles.
-* [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - _node.js_ Demonstration of business to business lending.
+* [Marbles](https://github.com/IBM-Blockchain/marbles) - Node.js simplistic asset trading demonstration where users create/delete/trade/request marbles.
+* [Commercial Paper](https://github.com/IBM-Blockchain/cp-web) - Node.js demonstration of business to business lending.
