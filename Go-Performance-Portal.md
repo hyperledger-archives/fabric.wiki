@@ -105,6 +105,8 @@ Thus the total run-time is partitioned based on which routine is found at the bo
 
 These are the routines that may appear at the bottom of the call stack, and which parts of the execution they register. Note that this list was derived from empirical observation of profiles and reading the Go source code, and may not be exhaustive.
 
+*Note: Recent results from profiling on System Z suggest that the information below may not be complete or correct, at least for System Z.*
+
 * `runtime.goexit` Go goroutines start with a stack context that makes it appear that the routine was called from `runtime.goexit`. This way, when the goroutine "returns to its caller" the goroutine is cleaned up and terminated. Therefore the cumulative run-time for `runtime.goexit` records all of the CPU time spent in goroutines, including the `main` program which is also executed as a goroutine.
 
 * `runtime.mcall` This routine silos code that runs on a system stack associated with an operating system thread, outside the context of any goroutine. In our profiles almost all of the `runtime.mcall` silo is associatecd with `runtime.schedule`, the goroutine scheduler.
