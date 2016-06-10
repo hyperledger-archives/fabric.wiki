@@ -2,7 +2,19 @@ Discuss and post comments [here](http://github.com/hyperledger/fabric/issues/163
 
 Authors: Christian Cachin, Konstantinos Christidis, Chet Murthy, Binh Nguyen and Marko Vukolić
 
-This page documents the architecture of a blockchain infrastructure with the roles of a blockchain peer separated into three roles. In common blockchain architectures (including Hyperledger fabric as of May 2016) these roles are unified (cf. *validating peer* in Hyperledger fabric).
+This page documents the architecture of a blockchain infrastructure with the roles of a blockchain node separated into roles of *peers* (who maintain state/ledger) and *consenters* (who consent on the blockchain order). In common blockchain architectures (including Hyperledger fabric as of June 2016) these roles are unified (cf. *validating peer* in Hyperledger fabric). The architecture also introduces *endorsing peers* (endorsers), as special type of peers responsible for *validating* (i.e., * endorsing*) transactions. 
+
+The architecture has the following advantages compared to the design in which peers/consenters/endorsers are unified.
+
+* **Chaincode trust flexibility.** The architecture separates *trust assumptions* for chaincodes (blockchain applications) from trust assumptions for consensus. In other words, the consensus fabric may be provided by one set of nodes (consenters) and tolerate some of them to fail or misbehave, and the nodes responsible for executing and endorsing transactions of particular chaincode may be different for each chaincode.
+
+* **Scalability.** As the endorser nodes responsible for particular chaincode are orthogonal to the consenters, the system may *scale* better than if these functions were done by the same nodes. In particular, this results when different chaincodes specify disjoint endorsers, which introduces a partitioning of chaincodes between endorsers and allows parallel chaincode execution (endorsement). Besides, chaincode execution, which can potentially be costly, is removed from the critical path of the consensus service.
+
+* **Confidentiality.** The architecture also facilitates deployment chaincodes whose state is part of the blockchain but that should remain *confidential* outside its endorsers.
+
+* **Consensus modularity.** The architecture is *modular* and allows pluggable consensus implementations.
+
+
 
 
 ## Table of contents
@@ -19,21 +31,28 @@ This page documents the architecture of a blockchain infrastructure with the rol
 
 The blockchain is a distributed system consisting of many nodes that communicate with each other. The blockchain runs programs called chaincode, holds state and ledger data, and executes transactions.  The chaincode is the central element: transactions are operations invoked on the chaincode and only chaincode changes the state. Transactions have to be "validated" and only valid transactions are committed and have an effect on the state. There may exist a special chaincode for management functions and parameters, called *system chaincode*.
 
-**Remark:** *This document currently assumes that a transaction either creates new chaincode or invokes an operation provided by _one_ already deployed chaincode. This document does not yet describe support for cross-chaincode transactions.*
 
-
-### 1.1. Transactions and State
+### 1.1. Transactions 
 
 Transactions may be of two types:
 
 * *Deploy transactions* create new chaincode and take a program as parameter. When a deploy transaction executes successfully, the chaincode has been installed "on" the blockchain.
 
-* *Invoke transactions* perform an operation in the context of previously deployed chaincode. An invoke transaction refers to a chaincode and to one of its provided functions. When successful, the chaincode executes the specified function - which may involve modifying the corresponding state, and returning an output.
+* *Invoke transactions* perform an operation in the context of previously deployed chaincode. An invoke transaction refers to a chaincode and to one of its provided functions. When successful, the chaincode executes the specified function - which may involve modifying the corresponding state, and returning an output.    
 
+As described later, deploy transactions are special cases of invoke transactions, where a deploy transaction that creates new chaincode, corresponds to an invoke transaction on a system chaincode.   
+
+**Remark:** *This document currently assumes that a transaction either creates new chaincode or invokes an operation provided by _one_ already deployed chaincode. This document does not yet describe: a) support for cross-chaincode transactions, b) optimizations for query (read-only) transactions.*
+
+### 1.2. State 
 
 The state of the blockchain ("world state") has a simple structure and consists of a key/value store (KVS), where keys are names and values are arbitrary blobs. These entries are manipulated by the chaincodes (applications) running on the blockchain through `put`, `get`, `list`, `delete` and other KVS-operations. Entries in the KVS can be recognized from their name to belong to a particular chaincode. The state is stored persistently and updates to the state are logged.
 
-### 1.2. Nodes
+Evolution of blockchain state (history) is kept in a *ledger*. Ledger is a hashchain of blocks of transactions. Transactions in the ledger are totally ordered. 
+
+Blockchain state and ledger are further detailed in Section 4.
+
+### 1.3. Nodes
 
 Nodes are the communication entities of the blockchain.  A "node" is only a logical function in the sense that multiple nodes of different types can run on the same physical server. What counts is how nodes are grouped in "trust domains" and associated to logical entities that control them.
 
@@ -41,117 +60,86 @@ There are three types of nodes:
 
 1. **Client** or **submitting-client**: a thin client that submits an actual transaction-invocation.
 
-2. **Peer**: Peers may operate in three different roles depending on the context, and the same peer node may play multiple roles:
-
-    a. A **committing peer** commits the transactions and maintains the state. A committing peer that does not also have the role of a submitting peer or an endorsing peer is called *read-only* peer.  
+2. **Peer**: a node that commits transactions and maintains the state and a copy of the ledger. Besides, peers can have two  special roles:
     
-    b. A **submitting peer** is a committing peer to which a client can directly connect to submit transactions, providing an interface between clients and the blockchain.
+    a. A **submitting peer** or **submitter** is a peer to which a client can directly connect to submit transactions pertaining to specific chaincode, providing an interface between clients and the blockchain.
 
-    c. An **endorsing peer** or **endorser** is a peer eligible to endorse a transaction, returning signatures attesting to that endorsement. 
+    b. An **endorsing peer** or **endorser** is a peer eligible to endorse a transaction of a given chaincode, returning signatures attesting to that endorsement. 
 
-3. A **consenter** or **consensus-fabric-node** is a node running the communication service that implements a delivery guarantee (such as atomic broadcast) typically by running consensus.
+	To emphasize a peer that does not also have a role of a submitting peer or an endorsing peer, such a peer is sometimes referred to as a *committing peer*.
 
-Nodes other than committing or submitting peers do not have the state, but they may obtain it by connecting to a committing peer. All peers usually maintain the state, except for endorsers. In a typical deployment endorsers will always be committing peers as well and, hence, maintain the state. However, this does not have to be the case as, for example, endorsers could endorse transactions without maintaining the state (notably if an endorsement of a given chaincode is not a function of state, but only of a transaction). 
+
+3. **Consensus-fabric-node** or **consenter**: a node running the communication service that implements a delivery guarantee (such as atomic broadcast) typically by running consensus.
+
+Notice that consenters and clients do not maintain ledgers and blockchain state, only peers do. 
 
 The types of nodes are explained next in more detail.
 
-#### 1.2.i. Client
+#### 1.3.i. Client
 
 The client represents the entity that acts on behalf of an end-user. It is stateless and must connect to a peer for communicating with the blockchain. The client may connect to any peer of its choice. Clients create and thereby invoke transactions. 
 
-#### 1.2.ii. Peer
+#### 1.3.ii. Peer
 
-A peer communicates with the consensus service and may maintain the state of the blockchain.  Such peers receive ordered state updates from the consensus fabric and apply them to the locally held state. 
+A peer communicates with the consensus service and maintain the state of the blockchain and the ledger.  Such peers receive ordered state updates from the consensus fabric and apply them to the locally held state. 
 
-Peers can take up one or more of three roles which are described next. Note that this is a fine-grained distinction. A particular logical entity could run one physical system and host multiple types of nodes on the same system. As such, a submitting peer that was also an endorsing peer, would just "pretend" to be two separate peers: one the endorsing peer, and one the submitting peer.
+Peers can additionally take up one of two roles described next. 
 
-**a. Committing peer**
+* **Submitting peer.** A *submitting peer* is a special role of a peer that provides an interface to clients, such that a client may connect to a submitting peer for invoking transactions and obtaining results.  The peer communicates with the blockchain on behalf one or more clients for executing the transaction.
 
-A *committing peer* is connected to the blockchain, obtains and stores blockchain updates, and stores the state. A committing peer  may simply give clients read access to the blockchain and its state (as a *read-only* peer) and is not required to have other special roles.
-
-
-**b. Submitting peer**
-
-A *submitting peer* is a special role of a committing peer. It provides an interface to clients, such that a client may connect to a peer for invoking transactions and obtaining results.  The peer communicates with the blockchain on behalf one or more clients for executing the transaction.
-
-Notice that every submitting peer is also a committing peer. 
-
-**c. Endorsing peer (Endorser)**
-
-The special function of an *endorsing peer* occurs with respect to a particular chaincode.  Its goal is to validate (i.e., *endorse*) a transaction before it is committed. Every chaincode may specify an *endorsement policy* that may refer to a set of endorsing peers. The policy defines the necessary and sufficient conditions for a transaction to be valid, as described later.
-
-Deploy transactions install new chaincode and do not refer to existing chaincode. For these the endorsement is obtained according to a system-wide (potentially fixed) policy. For instance, deployment endorsement policy may be specified as an endorsement policy of the system chaincode.
+*  **Endorsing peer.** The special function of an *endorsing peer* occurs with respect to a particular chaincode and consists in validating (i.e., *endorsing*) a transaction before it is committed. Every chaincode may specify an *endorsement policy* that may refer to a set of endorsing peers. The policy defines the necessary and sufficient conditions for a transaction to be valid, as described later. In the special case of deploy transactions that install new chaincode the (deployment) endorsement policy is specified as an endorsement policy of the system chaincode.
 
 
+#### 1.3.iii. Consensus fabric nodes (Consenters)
 
-#### 1.2.iii. Consenter (Consensus fabric node)
+The *consenters* form the *consensus service*, i.e., a communication fabric that provides delivery guarantees for transactions and state updates. The consensus fabric can be implemented in different ways: ranging from a centralized service (used e.g., in development and testing) to distributed protocols that target different network and node fault models. 
 
-The *consenters* form the *consensus service*, i.e., a communication fabric that provides delivery guarantees for transactions and state updates.  The consensus fabric can be implemented in different ways: ranging from a centralized service (used e.g., in development and testing) to distributed protocols that target different network and node fault models. Clients of the consensus service are peers, notably submitting and committing peers.
+Peers are clients of the consensus service, to which the consensus service provides a shared *communication channel* offering a broadcast service for messages containing transactions.  Peers connect to the channel and may send and receive messages on the channel.  The channel supports *atomic* delivery of all messages, that is, message communication with reliability and total-order delivery.  In other words, the channel outputs the same messages to all connected peers and outputs them to all peers in the same logical order.  This atomic communication guarantee is also called *total-order broadcast*, *atomic broadcast*, or *consensus* in the context of distributed systems.  The communicated messages are the candidate transactions for inclusion in the blockchain.
 
-In a sense, the consensus fabric provides a shared *communication channel* offering a broadcast service for messages containing transactions.  Peers connect to the channel and may send and receive messages on the channel.  The channel supports *atomic* delivery of all messages, that is, message communication with reliability and total-order delivery.  In other words, the channel outputs the same messages to all connected peers and outputs them to all peers in the same logical order.  This atomic communication guarantee is also called *total-order broadcast*, *atomic broadcast*, or *consensus* in the context of distributed systems.  The communicated messages are the candidate transactions for inclusion in the blockchain.
-
-In a future revision one may add support for multiple channels in the consensus fabric, similar to the *topics* of a publish/subscribe (pub/sub) messaging system.  A client connects to a given channel and can then send messages and obtain see messages that arrive. Channels can be thought of as partitions - clients connecting to one channel are unaware of the existence of other channels, but clients may connect to multiple channels. Similarly, in future revisions, relaxed consistency notions weaker than total order but still relevant to blockchain could be applicable.
-
-The consensus fabric has the following API and properties:
-
-1. Peers connect to the channel provided by the consensus fabric, they contact an arbitrary consenter for this purpose.  A peer acts as a client of the consensus fabric.
-
-1. The API of the consensus fabric consists of two basic operations (more generally *asynchronous events*):
-
-    * `broadcast(blob)`: the submitting peer calls this to broadcast an arbitrary message `blob` for dissemination over the channel. This is also called `request(blob)` in the BFT context, when sending a request to a service.
-
-    * `deliver(seqno, prevhash, blob)`: the consensus fabric calls this on the peer to deliver the message `blob` with the specified sequence number (`seqno`) and hash of the most recently delivered blob (`prevhash`). In other words, it is an output event from the consensus fabric. `deliver()` is also sometimes called `notify()` in pub-sub systems or `commit()` in BFT systems.
+**Remark:** *In a future revision one may add support for multiple channels in the consensus fabric, similar to the *topics* of a publish/subscribe (pub/sub) messaging system.  A client connects to a given channel and can then send messages and obtain see messages that arrive. Channels can be thought of as partitions - clients connecting to one channel are unaware of the existence of other channels, but clients may connect to multiple channels. Similarly, in future revisions, relaxed consistency notions weaker than total order but still relevant to blockchain could be applicable.*
 
 
- Notice that consensus service clients (i.e., peers) interact with the service only through `broadcast()` and `deliver()`.
+**Consensus API.** Peers connect to the channel provided by the consensus fabric, via the interface provided by the consensus service. The consensus fabric API  consists of two basic operations (more generally *asynchronous events*):
 
-1. The guarantees of the consensus fabric (or atomic-broadcast channel) are as follows.  They answer the following question:  
-  
-    *What happens to a broadcasted message and what relations exist among delivered messages?*
+* `broadcast(blob)`: the submitting peer calls this to broadcast an arbitrary message `blob` for dissemination over the channel. This is also called `request(blob)` in the BFT context, when sending a request to a service.
+
+* `deliver(seqno, prevhash, blob)`: the consensus fabric calls this on the peer to deliver the message `blob` with the specified sequence number (`seqno`) and hash of the most recently delivered blob (`prevhash`). In other words, it is an output event from the consensus fabric. `deliver()` is also sometimes called `notify()` in pub-sub systems or `commit()` in BFT systems.
+
+
+ Notice that consensus service clients (i.e., peers) interact with the service only through `broadcast()` and `deliver()` events.
+
+**Consensus properties.** The guarantees of the consensus fabric (or atomic-broadcast channel) are as follows.  They answer the following question:  *What happens to a broadcasted message and what relations exist among delivered messages?*
     
+1. **Safety (ordering guarantee)**: As long as peers are connected for sufficiently long periods of time to the channel (they can disconnect or crash, but will restart and reconnect), they will see an *identical* series of delivered `(seqno, prevhash, blob)` messages.  This means the outputs (`deliver()` events) occur in the *same order* on all peers and according to sequence number and carry *identical content* (`blob` and `prevhash`) for the same sequence number. Note this is only a *logical order*, and a `deliver(seqno, prevhash, blob)` on one peer is not required to occur in any real-time relation to `deliver(seqno, prevhash, blob)` that outputs the same message at another peer. Put differently, given a particular `seqno`, *no* two correct peers deliver *different* `prevhash` or `blob` values. Moreover, every broadcasted blob is only delivered *once*, and no value `blob` is delivered unless some consensus client (peer) actually called `broadcast(blob)`.
 
-    **Safety (ordering guarantee)**: As long as peers are connected for sufficiently long periods of time to the channel (they can disconnect or crash, but will restart and reconnect), they will see an *identical* series of delivered `(seqno, prevhash, blob)` messages.  This means the outputs (`deliver()` events) occur in the *same order* on all peers and according to sequence number and carry *identical content* (`blob` and `prevhash`) for the same sequence number. Note this is only a *logical order*, and a `deliver(seqno, prevhash, blob)` on one peer is not required to occur in any real-time relation to `deliver(seqno, prevhash, blob)` that outputs the same message at another peer. Put differently, given a particular `seqno`, *no* two correct peers deliver *different* `prevhash` or `blob` values. Moreover, every broadcasted blob is only delivered *once*, and no value `blob` is delivered unless some consensus client (peer) actually called `broadcast(blob)`.
-
-	 **Safety (hash chain integrity guarantee)**: The `deliver()` event contains the cryptographic hash of the previous `deliver()` event (`prevhash`). When the consensus fabric implements atomic broadcast guarantees, `prevhash` is the cryptographic hash of the parameters from the `deliver()` event with sequence number `seqno-1`. In other words, for two events `deliver(seqno-1, prevhash0, blob0)` and `deliver(seqno, prevhash, blob)`, `prevhash = HASH(seqno-1||prevhash0||blob0)`. 
+1. **Safety (hash chain integrity guarantee)**: The `deliver()` event contains the cryptographic hash of the previous `deliver()` event (`prevhash`). When the consensus fabric implements atomic broadcast guarantees, `prevhash` is the cryptographic hash of the parameters from the `deliver()` event with sequence number `seqno-1`. In other words, for two events `deliver(seqno-1, prevhash0, blob0)` and `deliver(seqno, prevhash, blob)`, `prevhash = HASH(seqno-1||prevhash0||blob0)`. 
 
 	 This establishes a hash chain across `deliver()` events, which is used to help verify the integrity of the consensus output, as discussed in Sections 4 and 5 later. In the special case of the first `deliver()` event, `prevhash` has a default value.
       
  
-    **Liveness (delivery guarantee)**: Liveness guarantees of the consensus service are specified by a consensus service implementation. The exact guarantees may depend on the network and node fault model. 
+1. **Liveness (delivery guarantee)**: Liveness guarantees of the consensus service are specified by a consensus service implementation. The exact guarantees may depend on the network and node fault model. 
 
-	In principle, absent network faults and submitting peer faults, consensus service should guarantee that every correct committing peer that connects to the consensus service eventually delivers every submitted transaction. 
+	In principle, absent network faults and submitting peer faults, consensus service should guarantee that every correct peer that connects to the consensus service eventually delivers every submitted transaction. 
 
-	
-### 1.3. On the separation of peers, consenters, and endorsers
-
-This architecture introduces the separation between peers and consenters and introduces endorsers and endorsement policies. It has the following advantages compared to the design in which peers/consenters/endorsers are unified.
-
-* It introduces a separation between the *trust assumptions* for chaincodes and those for consensus. In other words, the consensus fabric may be provided by one set of nodes and tolerate some of them to fail or misbehave, and the nodes responsible for executing and endorsing transactions of particular chaincode may be different for each chaincode.
-
-* As the endorser nodes responsible for particular chaincode are orthogonal to the consensus-fabric-nodes, the system may *scale* better than if these functions were done by the same nodes. In particular, this results when different chaincodes specify disjoint endorsers, which introduces a partitioning of chaincodes between endorsers.
-
-* The separation also makes it simpler to deploy chaincodes whose state is part of the blockchain but that should remain *confidential* outside its endorsers.
-
-* The architecture is *modular* and allows pluggable consensus implementations.
 
 
 ## 2. Basic workflow of transaction endorsement
 
-In the following we outline the high-level request flow for a transaction. Notice that 
-the following protocol *does not* assume that all transactions are deterministic, i.e., it allows for non-deterministic transactions. However, in the face of potentially non-deterministic transactions *and* potentially Byzantine submitting peers, endorsing peers will most often have to be run as committing peers to maintain the state and verify the computations of submitting peers.
+In the following we outline the high-level request flow for a transaction. 
+
+**Remark:** *Notice that the following protocol *does not* assume that all transactions are deterministic, i.e., it allows for non-deterministic transactions.*
 
 ### 2.1. The client creates a transaction and sends it to a submitting peer of its choice
 
 To invoke a transaction, the client sends the following message to a submitting peer `spID`. 
 
-`<SUBMIT,clientID,chaincodeID,txPayload,retryFlag,clientSig>`
+`<SUBMIT,clientID,chaincodeID,txPayload,retryFlag,clientSig>`, where
 
-where
 - `clientID` is the ID of the submitting client,
 - `chaincodeID` refers to the chaincode to which the transaction pertains,
 - `txPayload` is the payload containing the submitted transaction itself,
 - `retryFlag` is a boolean that tells the submitting peer whether to retry the submission of the transaction in case transaction fails,
-- `clientSig` is the client's signature on the tuple `(clientID,chaincodeID,txPayload)`. 
+- `clientSig` is the client's signature on the tuple `(SUBMIT,clientID,chaincodeID,txPayload)`. 
 
 **TODO:** Decide whether to include explicitly local/logical time at the client (a timestamp).
 
@@ -163,11 +151,9 @@ As a result of the execution, the submitting peer computes a _state update_ (`st
 
 Recall that the state consists of key/value (k/v) pairs.  All k/v entries are versioned, that is, every entry contains ordered version information, which is incremented every time when the value stored under a key is updated.  The peer that interprets the transaction records all k/v pairs accessed by the chaincode, either for reading or for writing, but the peer does not yet update its state.  For the entries in the k/v store accessed for reading, only the keys and versions are stored; in DB parlance, this is the _readset_ of the transaction.  For the k/v entries modified by the transaction, their key, the old version, the new version, and the new value are recorded (or a delta to the previous one); this is the _writeset_ of the transaction.  The readset and writeset together form the _state update_ and _dependencies_ (or *MVCC+postimage info* in DB language).
 
-Then:
+Then, `tran-proposal := (spID,clientID,chaincodeID,HASH(txPayload),stateUpdate,verDep)`.
 
-   `tran-proposal := (spID,clientID,chaincodeID,HASH(txPayload),stateUpdate,verDep)`
-
-Cryptographic hash of `tran-proposal` is used by all nodes as a unique transaction identifier (`tid=HASH(tran-proposal)`).
+Cryptographic hash of `tran-proposal` is used by all nodes as a unique transaction identifier `tid` (i.e., `tid=HASH(tran-proposal)`).
 
 The submitting peer then sends the transaction (i.e., `tran-proposal`) to the endorsers for the chaincode concerned.  The endorsing peers are selected according to the interpretation of the policy and the availability of peers, known by the peers. For example, the transaction could be sent to *all* endorsers of a given `chaincodeID`.  That said, some endorsers could be offline, others may object and choose not to endorse the transaction. The submitting peer tries to satisfy the policy expression with the endorsers available. 
 
@@ -175,7 +161,7 @@ The submitting peer `spID` sends the transaction to an endorsing peer `epID` usi
 
 `<PROPOSE,txPayload,tran-proposal,spSig>`
 
-where `spSig` is the signature of the submitting peer (with id `tran-proposal.spID`) on `tran-proposal`. 
+where `spSig` is the signature of the submitting peer (with id `tran-proposal.spID`) on `(PROPOSE, tid)`. 
 
 Finally, the submitting peer stores `tran-proposal` and `tid` in memory and waits for responses from endorsing peers.
 
@@ -193,17 +179,15 @@ When a transaction in `tran-proposal` is delivered to a connected endorsing peer
 
 * If the above check succeeds, the endorser simulates the transaction (using `txPayload`) and verifies that the state update and dependency information are correct. If everything is valid, the peer digitally signs the statement `(TRANSACTION-VALID, tid)` producing signature `epSig`. The endorsing peer then sends `<TRANSACTION-VALID, tid,epSig>` message to the submitting peer (`tran-proposal.spID`). 
 
-    Notice that the above assumes that an endorsing peer maintains the state (i.e., runs as committing peer as well). In case the endorsing peer for a given chaincode is not also a committing peer, the endorsing peer endorses (validates) `tran-proposal` without referring to state. Notice that such an endorsing peer cannot verify `tran-proposal.stateUpdate` or `tran-proposal.verDep`. In practice, chaincodes and their respective endorsement policies may refer to a mixture of endorsing peers that are also committing peers and other endorsing peers that do not maintain the state. 
+* Else, in case the transaction fails to validate, we distinguish the following cases:
 
-* Otherwise, if the transaction fails to validate, we distinguish the following cases:
+	a. if the endorser obtains different state updates than those in `tran-proposal.stateUpdates`, the peer signs a statement `(TRANSACTION-INVALID, tid, INCORRECT_STATE)` and sends the signed statement to the submitting peer.
 
- a. if the endorsing peer obtains different state updates than those in `tran-proposal.stateUpdates`, the peer signs a statement `(TRANSACTION-INVALID, tid, INCORRECT_STATE)` and sends the signed statement to the submitting peer.
+ 	b. if the endorser is aware of more advanced data versions than those referred to in `tran-proposal.verDeps`, it signs a statement `(TRANSACTION-INVALID, tid, STALE_VERSION)` and sends the signed statement to the submitting peer.
 
- b. if an endorsing/committing peer is aware of more advanced data versions than those referred to in `tran-proposal.verDeps`, it signs a statement `(TRANSACTION-INVALID, tid, STALE_VERSION)` and sends the signed statement to the submitting peer.
+ 	c. if the endorser does not want to endorse a transaction for any other reason (internal endorser policy, error in a transaction, etc.) it signs a statement `(TRANSACTION-INVALID, tid, REJECTED)` and sends the signed statement to the submitting peer.
 
- c. if an endorsing peer does not want to endorse a transaction for any other reason (internal endorser policy, error in a transaction, etc.) it signs a statement `(TRANSACTION-INVALID, tid, REJECTED)` and sends the signed statement to the submitting peer.
-
-Notice that an endorsing peer does not change its state in this step, the updates are not logged!
+Notice that an endorser does not change its state in this step, the updates are not logged!
 
 **Alternative design:** *An endorsing peer may omit to inform the submitting peer about an invalid transaction altogether, without sending explicit `TRANSACTION-INVALID` notifications.*
 
@@ -213,15 +197,15 @@ Notice that an endorsing peer does not change its state in this step, the update
 
 ### 2.4. The submitting peer collects an endorsement for a transaction and broadcasts it through consensus 
 
-The submitting peer waits until it receives enough messages and signatures on `(TRANSACTION-VALID, tid)` statements to conclude that the transaction proposal is valid.  This will depend on the chaincode endorsement policy (see also Section 3). If the endorsement policy is satisfied, the transaction has been *endorsed*; note that it is not yet committed or executed. The collection of signatures from endorsing peers which establish that a transaction is valid is called an *endorsement*, the peer stores them in `endorsement`.
+The submitting peer waits until it receives enough messages and signatures on `(TRANSACTION-VALID, tid)` statements to conclude that the transaction proposal is valid.  This will depend on the chaincode endorsement policy (see also Section 3). If the endorsement policy is satisfied, the transaction has been *endorsed*; note that it is not yet committed. The collection of signatures from endorsing peers which establish that a transaction is valid is called an *endorsement*, the peer stores them in `endorsement`.
 
 If the submitting peer does not manage to collect an endorsement for a transaction proposal, it abandons this transaction and notifies the submitting client. If `retryFlag` has been originally set by the submitting client (see step 1 and the `SUBMIT` message) the submitting peer may (depending on submitting peer policies) retry the transaction (from step 2).
   
 For transaction with a valid endorsement, we now start using the consensus-fabric. The submitting peer invokes consensus service using the `broadcast(blob)`, where `blob=(tran-proposal, endorsement)`.
 
-### 2.5. The consensus fabric delivers a transactions to the committing peers
+### 2.5. The consensus fabric delivers a transactions to the peers
 
-When an event `deliver(seqno, prevhash, blob)` occurs and a committing peer has applied all state updates for blobs with sequence number lower than `seqno`, a committing peer does the following:
+When an event `deliver(seqno, prevhash, blob)` occurs and a peer has applied all state updates for blobs with sequence number lower than `seqno`, a peer does the following:
 
 * It checks that the `blob.endorsement` is valid according to the policy of the chaincode (`blob.tran-proposal.chaincodeID`) to which it refers. (This step might be performed even without waiting for applying the state updates with sequence numbers smaller than `seqno`.)
     
@@ -231,9 +215,9 @@ Verification of dependencies can be implemented in different ways, according to 
 
 **TODO:** Decide on an isolation guarantee.
     
-* If all these checks pass, the transaction is valid and it is *committed*. This means that a committing peer appends the transaction to the log (blockchain) and subsequently applies `blob.tran-proposal.stateUpdates` to the state.  Only committed transactions may change the state.
+* If all these checks pass, the transaction is valid and it is *committed*. This means that a peer appends the transaction to the log (blockchain) and subsequently applies `blob.tran-proposal.stateUpdates` to the state.  Only committed transactions may change the state.
 
-* If any of these checks fail, the transaction is invalid and the committing peer drops the transaction.  It is important to note that invalid transactions are not committed, do not change the state, and are not recorded. 
+* If any of these checks fail, the transaction is invalid and the peer drops the transaction.  It is important to note that invalid transactions are not committed, do not change the state, and are not recorded. 
 
 Additionally, the submitting peer notifies the client of a dropped transaction. If `retryFlag` has been originally set by the submitting client (see step 1 and the `SUBMIT` message) the submitting peer may (depending on submitting peer policies) retry the transaction (from step 2).
 
@@ -315,18 +299,18 @@ Endorsement policies must not be complex and cannot be "chaincode within a chain
 
 ## 4. Blockchain data structure
 
-The blockchain consists of three data structures: one is mandatory (the *raw ledger*), and two are optional (the *blockchain state* and the *validated Ledger*). The optional data structures are maintained for efficiency but can be derived from the raw ledger. 
+The blockchain consists of three data structures: a) *raw ledger*, b) *blockchain state* and c) *validated ledger*). Blockchain state and validated ledger are maintained for efficiency - they can be derived from the raw ledger. 
 
-* *Raw ledger (RL)*. The raw ledger contains all data output by the consensus service at committing peers. It is a sequence of `deliver(seqno, prevhash, blob)` events, which form a hash chain according to the computation of `prevhash` described before. The raw ledger contains information about both *valid* and *invalid* transactions and provides a verifiable history of all successful and unsuccessful state changes and attempts to change state, occurring during the operation of the system. 
+* *Raw ledger (RL)*. The raw ledger contains all data output by the consensus service at peers. It is a sequence of `deliver(seqno, prevhash, blob)` events, which form a hash chain according to the computation of `prevhash` described before. The raw ledger contains information about both *valid* and *invalid* transactions and provides a verifiable history of all successful and unsuccessful state changes and attempts to change state, occurring during the operation of the system. 
 
 	The RL allows peers to replay the history of all transactions and to reconstruct the state of the blockchain (see below). It also provides submitting peer with information about *invalid* (uncommitted) transactions, on which submitting peers can act as described in Section 2.5.
 
 
-*  *(Blockchain) state*. The state is maintained by committing peers (in the form of a KVS). The state is derived from the raw ledger by **filtering out invalid transactions** as described in Section 2.5 (Step 5 in Figure 1).
+*  *(Blockchain) state*. The state is maintained by the peers (in the form of a KVS) and is derived from the raw ledger by **filtering out invalid transactions** as described in Section 2.5 (Step 5 in Figure 1).
 
-	Namely, by the guarantees of consensus, all correct committing peers will receive an identical sequence of `deliver(seqno, prevhash, blob)` events. As the evaluation of the endorsement policy and evaluation of version dependencies of a state update (Section 2.5) are deterministic, all correct committing peers will also come to the same conclusion whether a transaction contained in a blob is valid.  Hence, all committing peers commit and apply the same sequence of transactions and update their state accordingly. 
+	Namely, by the guarantees of consensus, all correct peers will receive an identical sequence of `deliver(seqno, prevhash, blob)` events. As the evaluation of the endorsement policy and evaluation of version dependencies of a state update (Section 2.5) are deterministic, all correct peers will also come to the same conclusion whether a transaction contained in a blob is valid.  Hence, all peers commit and apply the same sequence of transactions and update their state accordingly. 
 
-* *Validated ledger (VL)*. To maintain the abstraction of a ledger that contains only valid and committed transactions (that appears in Bitcoin, for example), committing peers may, in addition to state and raw ledger, maintain the *validated ledger*. This is a hash chain derived from the raw ledger by filtering out invalid transactions. 
+* *Validated ledger (VL)*. To maintain the abstraction of a ledger that contains only valid and committed transactions (that appears in Bitcoin, for example), peers may, in addition to state and raw ledger, maintain the *validated ledger*. This is a hash chain derived from the raw ledger by filtering out invalid transactions. 
 
 
 ###4.1. Batch and block formation
@@ -338,14 +322,14 @@ Consensus batching does not impact the construction of the raw ledger, which rem
 With batching, the construction of the (optional) validated ledger *blocks* proceeds as follows. As the batches in the raw ledger may contain invalid transactions (i.e., transactions with invalid endorsement or with invalid version dependencies), such transactions are filtered out by peers before a transaction in a batch becomes committed in a block. Every peer does this by itself. A block is defined as a consensus batch without the invalid transactions, that have been filtered out. Such blocks are inherently dynamic in size and may be empty. An illustration of block construction is given in the figure below.
      ![Illustration of the transaction flow (common-case path).](http://vukolic.com/hyperledger/blocks.png)
 
-Figure 2. Illustration of Validated Ledger block formation from Raw Ledger batches.
+Figure 2. Illustration of validated ledger block formation from raw ledger batches.
 	
 
 ###4.2. Chaining the blocks
 
-The batches of the raw ledger output by the consensus service form a hash chain, as described in Section 1.2.iii.
+The batches of the raw ledger output by the consensus service form a hash chain, as described in Section 1.3.iii.
 
-The blocks of the validated ledger are chained together to a hash chain by every committing peer. The valid and committed transactions from the batch form a block; all blocks are chained together to form a hash chain.
+The blocks of the validated ledger are chained together to a hash chain by every peer. The valid and committed transactions from the batch form a block; all blocks are chained together to form a hash chain.
 
 More specifically, every block of a validated ledger contains:
 
@@ -357,19 +341,19 @@ More specifically, every block of a validated ledger contains:
 
 * The hash of the corresponding batch from which the current block is derived.
 
-All this information is concatenated and hashed by a committing peer, producing the hash of the block in the validated ledger.
+All this information is concatenated and hashed by a peer, producing the hash of the block in the validated ledger.
 
 ## 5. State transfer and checkpointing
 
-In the common case, during normal operation, a committing peer receives a sequence of `deliver()` events (containing batches of transactions) from the consensus service. It appends these batches to its raw ledger and updates the blockchain state and the validated ledger accordingly. 
+In the common case, during normal operation, a peer receives a sequence of `deliver()` events (containing batches of transactions) from the consensus service. It appends these batches to its raw ledger and updates the blockchain state and the validated ledger accordingly. 
 
-However, due to network partitions or temporary outages of peers, a committing peer may miss several batches in the raw ledger. In this case, a committing peer must *transfer state* of the raw ledger from other peers in order to catch up with the rest of the network. This section describes a way to implement this.
+However, due to network partitions or temporary outages of peers, a peer may miss several batches in the raw ledger. In this case, a peer must *transfer state* of the raw ledger from other peers in order to catch up with the rest of the network. This section describes a way to implement this.
 
 ###5.1. Raw ledger state transfer (batch transfer)
 
-To illustrate how basic *state transfer* works, assume that the last batch in a local copy of the raw ledger at a committing peer *p* has sequence number 25 (i.e., `seqno` of the last received `deliver()` event equals `25`). After some time peer *p* receives `deliver(seqno=54,hash53,blob)` event from the consensus service.  
+To illustrate how basic *state transfer* works, assume that the last batch in a local copy of the raw ledger at a peer *p* has sequence number 25 (i.e., `seqno` of the last received `deliver()` event equals `25`). After some time peer *p* receives `deliver(seqno=54,hash53,blob)` event from the consensus service.  
 
-At this moment, peer *p* realizes that it misses batches 26-53 in its copy of the raw ledger. To obtain the missing batches, *p* resorts to peer-to-peer communication with other committing peers. It calls out and asks other peers for returning the missing batches. While it transfers the missing state, *p* continues listening to the consensus service for new batches. 
+At this moment, peer *p* realizes that it misses batches 26-53 in its copy of the raw ledger. To obtain the missing batches, *p* resorts to peer-to-peer communication with other peers. It calls out and asks other peers for returning the missing batches. While it transfers the missing state, *p* continues listening to the consensus service for new batches. 
 
 Notice that *p* *does not need to trust any of its peers* from which it obtains the missing batches via state transfer. As *p* has the hash of the batch *53* (namely, *hash53*), which *p* trusts since it obtained that directly from the consensus service, *p* can verify the integrity of the missing batches, once all of them have arrived. The verification checks that they form a proper hash chain. 
 
@@ -388,7 +372,7 @@ Notice that checkpointing facilitates pruning of the raw ledger and, as such, it
 
 ####5.2.i. Checkpointing protocol
 
-Checkpointing is performed periodically by the committing peers every *CHK* blocks, where *CHK* is a configurable parameter. To initiate a checkpoint, the peers broadcast (e.g., gossip) to other peers message `<CHECKPOINT,blocknohash,blockno,peerSig>`, where `blockno` is the current blocknumber and `blocknohash` is its respective hash, and `peerSig` is peer's signature on `(CHECKPOINT,blocknohash,blockno)`, referring to the validated ledger.
+Checkpointing is performed periodically by the peers every *CHK* blocks, where *CHK* is a configurable parameter. To initiate a checkpoint, the peers broadcast (e.g., gossip) to other peers message `<CHECKPOINT,blocknohash,blockno,peerSig>`, where `blockno` is the current blocknumber and `blocknohash` is its respective hash, and `peerSig` is peer's signature on `(CHECKPOINT,blocknohash,blockno)`, referring to the validated ledger.
 
 A peer collects `CHECKPOINT` messages until it obtains enough correctly signed messages with matching `blockno` and `blocknohash` to establish a *valid checkpoint* (see Section 5.2.ii.).
 
@@ -406,11 +390,11 @@ Clearly, the checkpointing protocol raises the following questions: *When can a 
 
 * *Global checkpoint validity policy (GCVP).* A checkpoint validity policy may be specified globally. This is similar to a local peer policy, except that it is stipulated at the system (blockchain) granularity, rather than peer granularity. For instance, GCVP may specify that:
 	* each peer may trust a checkpoint if confirmed by *7* different peers. 
-	* in a deployment where every consenter is also a committing peer and where up to *f* consenters may be (Byzantine) faulty, each peer may trust a checkpoint if confirmed by *f+1* different consenters. 
+	* in a deployment where every consenter is also a peer and where up to *f* consenters may be (Byzantine) faulty, each peer may trust a checkpoint if confirmed by *f+1* different consenters. 
 
 
 
-####5.2.iii. Validated Ledger state transfer (block transfer)
+####5.2.iii. Validated ledger state transfer (block transfer)
 
 Besides facilitating the pruning of the raw ledger, checkpoints enable state transfer through validated-ledger block transfers. These can partially replace raw-ledger batch transfers.
 
