@@ -10,7 +10,7 @@ The architecture has the following advantages compared to the design in which pe
 
 * **Scalability and performance.** As the endorser nodes responsible for particular chaincode are orthogonal to the consenters, the system may *scale* better than if these functions were done by the same nodes. In particular, this results when different chaincodes specify disjoint endorsers, which introduces a partitioning of chaincodes between endorsers and allows parallel chaincode execution (endorsement). Besides, chaincode execution, which can potentially be costly, is removed from the critical path of the consensus service.
 
-* **Confidentiality.** The architecture also facilitates deployment chaincodes whose state is part of the blockchain but that should remain *confidential* outside its endorsers.
+* **Confidentiality.** The architecture also facilitates deployment of chaincodes whose state is part of the blockchain but that should remain *confidential* outside its endorsers.
 
 * **Consensus modularity.** The architecture is *modular* and allows pluggable consensus implementations.
 
