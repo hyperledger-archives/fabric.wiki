@@ -306,7 +306,7 @@ The blockchain consists of three data structures: a) *raw ledger*, b) *blockchai
 	The RL allows peers to replay the history of all transactions and to reconstruct the state of the blockchain (see below). It also provides submitting peer with information about *invalid* (uncommitted) transactions, on which submitting peers can act as described in Section 2.5.
 
 
-*  *(Blockchain) state*. The state is maintained by the peers (in the form of a KVS) and is derived from the raw ledger by **filtering out invalid transactions** as described in Section 2.5 (Step 5 in Figure 1).
+*  *(Blockchain) state*. The state is maintained by the peers (in the form of a KVS) and is derived from the raw ledger by **filtering out invalid transactions** and applying the effects (state updates) of valid ones to the state, as described in Section 2.5 (Step 5 in Figure 1).
 
 	Namely, by the guarantees of consensus, all correct peers will receive an identical sequence of `deliver(seqno, prevhash, blob)` events. As the evaluation of the endorsement policy and evaluation of version dependencies of a state update (Section 2.5) are deterministic, all correct peers will also come to the same conclusion whether a transaction contained in a blob is valid.  Hence, all peers commit and apply the same sequence of transactions and update their state accordingly. 
 
