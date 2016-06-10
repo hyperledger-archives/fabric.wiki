@@ -320,7 +320,8 @@ Instead of outputting individual transactions (blobs), the consensus service may
 Consensus batching does not impact the construction of the raw ledger, which remains a hash chain of blobs. But with batching, the raw ledger becomes a hash chain of batches rather than hash chain of individual blobs. 
 
 With batching, the construction of the (optional) validated ledger *blocks* proceeds as follows. As the batches in the raw ledger may contain invalid transactions (i.e., transactions with invalid endorsement or with invalid version dependencies), such transactions are filtered out by peers before a transaction in a batch becomes committed in a block. Every peer does this by itself. A block is defined as a consensus batch without the invalid transactions, that have been filtered out. Such blocks are inherently dynamic in size and may be empty. An illustration of block construction is given in the figure below.
-     ![Illustration of the transaction flow (common-case path).](http://vukolic.com/hyperledger/blocks.png)
+
+![Illustration of validated ledger block formation from raw ledger batches.](http://vukolic.com/hyperledger/blocks.png)
 
 Figure 2. Illustration of validated ledger block formation from raw ledger batches.
 	
