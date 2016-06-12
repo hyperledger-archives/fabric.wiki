@@ -5,7 +5,8 @@
 This page documents a proposal for a future ledger architecture based on community feedback. All input is welcome as the goal is to make this a community effort.
 
 ##### Table of Contents  
-[Motivation](#motivation)
+[Motivation](#motivation)  
+[Point-in-Time Queries](#pointintime)
 
 
 <a name="motivation"/>
@@ -21,3 +22,10 @@ The motivation for exploring a new ledger architecture is based on community fee
 7. Pruning - Ability to remove old transaction data as needed.
 8. Support separation of endorsement from consensus as described in the [Next Consensus Architecture Proposal](https://github.com/hyperledger/fabric/wiki/Next-Consensus-Architecture-Proposal). This implies that some peers may apply endorsed results to their ledger **without** executing transactions or viewing chaincode logic.
 
+<a name="pointintime"/>
+## Point-in-Time Queries
+In abstract temporal terms, there are three varieties of query important to chaincode and application developers:
+
+1. Retrieve the most recent value of a key. (type: current; ex. How much money is in my account?)
+2. Retrieve the value of a key at a specific time. (type: historical; ex. What was my account balance at the end of last month?)
+3. Retrieve all values of a key over time. (type: lineage; ex. Produce a statement listing all of my account transactions.)
