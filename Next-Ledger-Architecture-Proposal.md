@@ -26,6 +26,13 @@ The motivation for exploring a new ledger architecture is based on community fee
 ## Point-in-Time Queries
 In abstract temporal terms, there are three varieties of query important to chaincode and application developers:
 
-1. Retrieve the most recent value of a key. (type: current; ex. How much money is in my account?)
-2. Retrieve the value of a key at a specific time. (type: historical; ex. What was my account balance at the end of last month?)
-3. Retrieve all values of a key over time. (type: lineage; ex. Produce a statement listing all of my account transactions.)
+1. Retrieve the most recent value of a key. (type: current; ex. How much money is in Alice's account?)
+2. Retrieve the value of a key at a specific time. (type: historical; ex. What was Alice's account balance at the end of last month?)
+3. Retrieve all values of a key over time. (type: lineage; ex. Produce a statement listing all of Alice's transactions.)
+
+When formulating a query, a developer will benefit from the ability to filter, project, and relate transactions to one-another. Consider the following examples:
+
+1. Simple Filtering: Find all accounts that fell below a balance of $100 in the last month.
+2. Complex Filtering: Find all of Trudy's transactions that occurred in Iraq or Syria where the amount is above a threshold and the other party has a name that matches a regular expression.
+3. Relating: Determine if Alice has ever bought from the same gas station more than once in the same day. Feed this information into a fraud detection model.
+4. Projection: Retrieve the city, state, country, and amount of Alice's last ten transactions. This information will be fed into a risk/fraud detection model.
