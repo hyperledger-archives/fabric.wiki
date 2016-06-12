@@ -6,8 +6,8 @@ This page documents a proposal for a future ledger architecture based on communi
 
 ##### Table of Contents  
 [Motivation](#motivation)  
-[Point-in-Time Queries](#pointintime)
-
+[Point-in-Time Queries](#pointintime)  
+[Query Language](#querylanguage)
 
 <a name="motivation"/>
 ## Motivation
@@ -36,3 +36,12 @@ When formulating a query, a developer will benefit from the ability to filter, p
 2. Complex Filtering: Find all of Trudy's transactions that occurred in Iraq or Syria where the amount is above a threshold and the other party has a name that matches a regular expression.
 3. Relating: Determine if Alice has ever bought from the same gas station more than once in the same day. Feed this information into a fraud detection model.
 4. Projection: Retrieve the city, state, country, and amount of Alice's last ten transactions. This information will be fed into a risk/fraud detection model.
+
+<a name="querylanguage"/>
+## Query Language
+Developing a query language to support such a diverse range of queries will not be simple. The challenges are:
+
+1. Scaling the query language with developers as their needs grow. To date, the requests from developers have been modest. As the Hyperledger project's user base grows, so will the query complexity.
+2. There are two nearly disjoint classes of query:
+    1. Find a single value matching a set of constraints. Amenable to existing SQL and NoSQL grammars.
+    2. Find a chain or chains of transactions satisfying a set of constraints. Amenable to graph query languages, such as Neo4J's Cypher or SPARQL.
