@@ -1,4 +1,4 @@
-### June 13, 2016
+#### June 13, 2016
 
 1. Release logistical exercise
    - Create a release branch to allow bug fixes
@@ -7,9 +7,12 @@
    - Available as docker images
    - A Fabric wiki describing the release and linked from the main README.md
 
-2. Coverage tests (unit and behave)
-   - Golang unit tests to provide coverage
-
 3. Pull requests review
-   - Enhancement to existing code requires some discussion to reduce effort
-   - We need everyone (expert in area) to review the code
+   - Enhancement to existing code requires some discussion (issue+slack) to reduce review effort
+   - We need everyone (expert in area) to help review the pull requests
+
+2. Hackathon Coverage Tests (unit and behave)
+   - Many modules have no or little coverage (to find current coverage, enter `make unit-test`)
+   - Golang unit tests to provide coverage (Go test, Ginkgo&Gomega ?)
+   - [Fabric hackathon channel](https://hyperledgerproject.slack.com/archives/fabric-test-hackathon)
+
