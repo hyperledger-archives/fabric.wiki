@@ -1,6 +1,6 @@
 #### June 13, 2016
 
-1. Release logistical exercise
+1. Release logistical exercise (by 6/17, end of hackathon)
    - Create a release branch to allow bug fixes
    - Suggested release branch name as a [name of circulating currencies](https://en.wikipedia.org/wiki/List_of_circulating_currencies)
    - Master branch is the latest greatest
