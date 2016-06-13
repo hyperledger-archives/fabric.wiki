@@ -8,7 +8,7 @@
 * [Weekly Development Planning](https://github.com/hyperledger/fabric/wiki/Weekly-Development-Planning)
 
 ### Release Notes
-* [Releases](https://github.com/hyperledger/fabric/wiki/Releases)
+* [Fabric Releases](https://github.com/hyperledger/fabric/wiki/Fabric-Releases)
 * [Current API Changes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
 
 ### Proposals
