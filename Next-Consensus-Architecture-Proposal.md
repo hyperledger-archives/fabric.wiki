@@ -2,15 +2,15 @@ Discuss and post comments [here](http://github.com/hyperledger/fabric/issues/163
 
 Authors: Christian Cachin, Konstantinos Christidis, Chet Murthy, Binh Nguyen and Marko Vukolić
 
-This page documents the architecture of a blockchain infrastructure with the roles of a blockchain node separated into roles of *peers* (who maintain state/ledger) and *consenters* (who consent on the blockchain order). In common blockchain architectures (including Hyperledger fabric as of June 2016) these roles are unified (cf. *validating peer* in Hyperledger fabric). The architecture also introduces *endorsing peers* (endorsers), as special type of peers responsible for *validating* (i.e., *endorsing*) transactions. 
+This page documents the architecture of a blockchain infrastructure with the roles of a blockchain node separated into roles of *peers* (who maintain state/ledger) and *consenters* (who consent on the blockchain order). In common blockchain architectures (including Hyperledger fabric as of June 2016) these roles are unified (cf. *validating peer* in Hyperledger fabric). The architecture also introduces *endorsing peers* (endorsers), as special type of peers responsible for *validating* (i.e., * endorsing*) transactions. 
 
 The architecture has the following advantages compared to the design in which peers/consenters/endorsers are unified.
 
 * **Chaincode trust flexibility.** The architecture separates *trust assumptions* for chaincodes (blockchain applications) from trust assumptions for consensus. In other words, the consensus fabric may be provided by one set of nodes (consenters) and tolerate some of them to fail or misbehave, and the nodes responsible for executing and endorsing transactions of particular chaincode may be different for each chaincode.
 
-* **Scalability and performance.** As the endorser nodes responsible for particular chaincode are orthogonal to the consenters, the system may *scale* better than if these functions were done by the same nodes. In particular, this results when different chaincodes specify disjoint endorsers, which introduces a partitioning of chaincodes between endorsers and allows parallel chaincode execution (endorsement). Besides, chaincode execution, which can potentially be costly, is removed from the critical path of the consensus service.
+* **Scalability.** As the endorser nodes responsible for particular chaincode are orthogonal to the consenters, the system may *scale* better than if these functions were done by the same nodes. In particular, this results when different chaincodes specify disjoint endorsers, which introduces a partitioning of chaincodes between endorsers and allows parallel chaincode execution (endorsement). Besides, chaincode execution, which can potentially be costly, is removed from the critical path of the consensus service.
 
-* **Confidentiality.** The architecture also facilitates deployment of chaincodes whose state is part of the blockchain but that should remain *confidential* outside its endorsers.
+* **Confidentiality.** The architecture also facilitates deployment chaincodes whose state is part of the blockchain but that should remain *confidential* outside its endorsers.
 
 * **Consensus modularity.** The architecture is *modular* and allows pluggable consensus implementations.
 
@@ -62,11 +62,9 @@ There are three types of nodes:
 
 2. **Peer**: a node that commits transactions and maintains the state and a copy of the ledger. Besides, peers can have two  special roles:
     
-    a. A **submitting peer** or **submitter** is a peer to which a client can directly connect to submit transactions pertaining to specific chaincode, providing an interface between clients and the blockchain.
+    a. A **submitting peer** or **submitter**,
 
-    b. An **endorsing peer** or **endorser** is a peer eligible to endorse a transaction of a given chaincode, returning signatures attesting to that endorsement. 
-
-	To emphasize a peer that does not also have a role of a submitting peer or an endorsing peer, such a peer is sometimes referred to as a *committing peer*.
+    b. An **endorsing peer** or **endorser**. 
 
 
 3. **Consensus-fabric-node** or **consenter**: a node running the communication service that implements a delivery guarantee (such as atomic broadcast) typically by running consensus.
@@ -85,18 +83,25 @@ A peer communicates with the consensus service and maintain the state of the blo
 
 Peers can additionally take up one of two roles described next. 
 
-* **Submitting peer.** A *submitting peer* is a special role of a peer that provides an interface to clients, such that a client may connect to a submitting peer for invoking transactions and obtaining results.  The peer communicates with the blockchain on behalf of one or more clients for executing the transaction.
+* **Submitting peer.** A *submitting peer* is a special role of a peer that provides an interface to clients, such that a client may connect to a submitting peer for invoking transactions and obtaining results.  The peer communicates with the blockchain on behalf one or more clients for executing the transaction.
 
-*  **Endorsing peer.** The special function of an *endorsing peer* occurs with respect to a particular chaincode and consists in validating (i.e., *endorsing*) a transaction before it is committed. Every chaincode may specify an *endorsement policy* that may refer to a set of endorsing peers. The policy defines the necessary and sufficient conditions for a transaction to be valid, as described later. In the special case of deploy transactions that install new chaincode the (deployment) endorsement policy is specified as an endorsement policy of the system chaincode.
+
+*  **Endorsing peer.** The special function of an *endorsing peer* occurs with respect to a particular chaincode and consists in validating (i.e., *endorsing*) a transaction before it is committed. Every chaincode may specify an *endorsement policy* that may refer to a set of endorsing peers. The policy defines the necessary and sufficient conditions for a transaction to be valid (typically a set of endorsers' signatures), as described later in Sections 2 and 3. In the special case of deploy transactions that install new chaincode the (deployment) endorsement policy is specified as an endorsement policy of the system chaincode.
+
+To emphasize a peer that does not also have a role of a submitting peer or an endorsing peer, such a peer is sometimes referred to as a *committing peer*.
 
 
 #### 1.3.iii. Consensus fabric nodes (Consenters)
 
-The *consenters* form the *consensus service*, i.e., a communication fabric that provides delivery guarantees for transactions and state updates. The consensus fabric can be implemented in different ways: ranging from a centralized service (used e.g., in development and testing) to distributed protocols that target different network and node fault models. 
+The *consenters* form the *consensus service*, i.e., a communication fabric that provides delivery guarantees. The consensus fabric can be implemented in different ways: ranging from a centralized service (used e.g., in development and testing) to distributed protocols that target different network and node fault models. 
 
-Peers are clients of the consensus service, to which the consensus service provides a shared *communication channel* offering a broadcast service for messages containing transactions.  Peers connect to the channel and may send and receive messages on the channel.  The channel supports *atomic* delivery of all messages, that is, message communication with reliability and total-order delivery.  In other words, the channel outputs the same messages to all connected peers and outputs them to all peers in the same logical order.  This atomic communication guarantee is also called *total-order broadcast*, *atomic broadcast*, or *consensus* in the context of distributed systems.  The communicated messages are the candidate transactions for inclusion in the blockchain.
+Peers are clients of the consensus service, to which the consensus service provides a shared *communication channel* offering a broadcast service for messages containing transactions.  Peers connect to the channel and may send and receive messages on the channel.  The channel supports *atomic* delivery of all messages, that is, message communication with total-order delivery and (implementation specific) reliability.  In other words, the channel outputs the same messages to all connected peers and outputs them to all peers in the same logical order.  This atomic communication guarantee is also called *total-order broadcast*, *atomic broadcast*, or *consensus* in the context of distributed systems.  The communicated messages are the candidate transactions for inclusion in the blockchain.
 
-**Remark:** *In a future revision one may add support for multiple channels in the consensus fabric, similar to the *topics* of a publish/subscribe (pub/sub) messaging system.  A client connects to a given channel and can then send messages and obtain the messages that arrive. Channels can be thought of as partitions - clients connecting to one channel are unaware of the existence of other channels, but clients may connect to multiple channels. Similarly, in future revisions, relaxed consistency notions weaker than total order but still relevant to blockchain could be applicable.*
+<!----
+**Remark (relaxed consistency guarantees).** In future revisions, relaxed ordering (consistency) notions weaker than total order but still relevant to blockchain could be applicable.*
+---->
+
+**Partitioning.** Consensus fabric may support multiple channels similar to the *topics* of a publish/subscribe (pub/sub) messaging system.  Clients can connects to a given channel and can then send messages and obtain see messages that arrive. Channels can be thought of as partitions - clients connecting to one channel are unaware of the existence of other channels, but clients may connect to multiple channels. For simplicity, in the rest of this document and unless explicitly mentioned otherwise, we assume consensus fabric consists of a single channel/topic. 
 
 
 **Consensus API.** Peers connect to the channel provided by the consensus fabric, via the interface provided by the consensus service. The consensus fabric API  consists of two basic operations (more generally *asynchronous events*):
@@ -221,7 +226,7 @@ Verification of dependencies can be implemented in different ways, according to 
 
 Additionally, the submitting peer notifies the client of a dropped transaction. If `retryFlag` has been originally set by the submitting client (see step 1 and the `SUBMIT` message) the submitting peer may (depending on submitting peer policies) retry the transaction (from step 2).
 
-![Illustration of the transaction flow (common-case path).](http://vukolic.com/hyperledger/flow.png)
+![Illustration of the transaction flow (common-case path).](http://vukolic.com/hyperledger/flow-2.png)
 
 Figure 1. Illustration of the transaction flow (common-case path).
 
@@ -306,7 +311,7 @@ The blockchain consists of three data structures: a) *raw ledger*, b) *blockchai
 	The RL allows peers to replay the history of all transactions and to reconstruct the state of the blockchain (see below). It also provides submitting peer with information about *invalid* (uncommitted) transactions, on which submitting peers can act as described in Section 2.5.
 
 
-*  *(Blockchain) state*. The state is maintained by the peers (in the form of a KVS) and is derived from the raw ledger by **filtering out invalid transactions** and applying the effects (state updates) of valid ones to the state, as described in Section 2.5 (Step 5 in Figure 1).
+*  *(Blockchain) state*. The state is maintained by the peers (in the form of a KVS) and is derived from the raw ledger by **filtering out invalid transactions** as described in Section 2.5 (Step 5 in Figure 1).
 
 	Namely, by the guarantees of consensus, all correct peers will receive an identical sequence of `deliver(seqno, prevhash, blob)` events. As the evaluation of the endorsement policy and evaluation of version dependencies of a state update (Section 2.5) are deterministic, all correct peers will also come to the same conclusion whether a transaction contained in a blob is valid.  Hence, all peers commit and apply the same sequence of transactions and update their state accordingly. 
 
@@ -320,8 +325,7 @@ Instead of outputting individual transactions (blobs), the consensus service may
 Consensus batching does not impact the construction of the raw ledger, which remains a hash chain of blobs. But with batching, the raw ledger becomes a hash chain of batches rather than hash chain of individual blobs. 
 
 With batching, the construction of the (optional) validated ledger *blocks* proceeds as follows. As the batches in the raw ledger may contain invalid transactions (i.e., transactions with invalid endorsement or with invalid version dependencies), such transactions are filtered out by peers before a transaction in a batch becomes committed in a block. Every peer does this by itself. A block is defined as a consensus batch without the invalid transactions, that have been filtered out. Such blocks are inherently dynamic in size and may be empty. An illustration of block construction is given in the figure below.
-
-![Illustration of validated ledger block formation from raw ledger batches.](http://vukolic.com/hyperledger/blocks.png)
+     ![Illustration of the transaction flow (common-case path).](http://vukolic.com/hyperledger/blocks-2.png)
 
 Figure 2. Illustration of validated ledger block formation from raw ledger batches.
 	
