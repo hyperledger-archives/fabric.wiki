@@ -5,9 +5,11 @@
 * [Installing the development environment](https://github.com/hyperledger/fabric/blob/master/docs/dev-setup/install.md)
 * [Go Development Portal](https://github.com/hyperledger/fabric/wiki/Go-Development-Portal)
 * [Go Performance Portal](https://github.com/hyperledger/fabric/wiki/Go-Performance-Portal)
+* [Weekly Development Planning](https://github.com/hyperledger/fabric/wiki/Weekly-Development-Planning)
 
 ### Release Notes
-* [Release Notes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
+* [Releases](https://github.com/hyperledger/fabric/wiki/Releases)
+* [Current API Changes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
 
 ### Proposals
 * [Client SDK Specification](Client-SDK-Specification)
