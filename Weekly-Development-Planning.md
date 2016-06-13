@@ -11,8 +11,9 @@
    - Enhancement to existing code requires some discussion (issue+slack) to reduce review effort
    - We need everyone (expert in area) to help review the pull requests
 
-2. Hackathon Coverage Tests (unit and behave)
-   - Many modules have no or little coverage (to find current coverage, enter `make unit-test`)
-   - Golang unit tests to provide coverage (Go test, Ginkgo&Gomega ?)
+2. Virtual Hyperledger Hackathon 6/15 - 6/17 
+   - Coverage Tests (unit and behave), bug fixes, and triage on the issues (more than 300)
+   - Many modules have no or little coverage (to find current coverage, run `make unit-test`)
+   - Tools: Go test, Ginkgo&Gomega, Behave, others?
    - [Fabric hackathon channel](https://hyperledgerproject.slack.com/archives/fabric-test-hackathon)
 
