@@ -10,6 +10,7 @@
 ### Release Notes
 * [Fabric Releases](https://github.com/hyperledger/fabric/wiki/Fabric-Releases)
 * [Current API Changes](https://github.com/hyperledger/fabric/wiki/Sprint-Release-Notes)
+* [Release Process](https://github.com/hyperledger/fabric/wiki/Release-Process)
 
 ### Proposals
 * [Client SDK Specification](Client-SDK-Specification)
