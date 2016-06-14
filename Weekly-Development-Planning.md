@@ -6,6 +6,7 @@
    - Master branch is the latest greatest
    - Available as docker images
    - A Fabric wiki describing the release and linked from the main README.md
+   - *** I discussed more with Ramesh, Trevor, and Ry today 6/14 and learned that the CI should work agaist the release branch; we just need to target the selected PRs to the release branch (not the master branch). They recommend to merge from commits the release branch to the master branch often. I will write a [release process](#Release-Process)
 
 3. Pull requests review
    - Enhancement to existing code requires some discussion (issue+slack) to reduce review effort
