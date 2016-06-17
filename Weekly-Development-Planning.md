@@ -1,3 +1,8 @@
+#### June 20, 2016
+
+1. Release [v0.1.0-alpha]
+1. [Release procedure]()
+
 #### June 13, 2016
 
 1. Release logistical exercise (by 6/17, end of hackathon)
