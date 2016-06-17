@@ -5,6 +5,5 @@ June 17, 2016 This is an alpha release of the Hyperledger Fabric intended to exe
 
 #### Known Bugs
 
-#### Downloads
-##### Code branch
-##### Docker images
+#### Code Branch
+
