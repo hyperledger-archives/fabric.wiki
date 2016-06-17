@@ -1,6 +1,10 @@
-Fabric Releases
-===============
+### Fabric v 0.1.0
+June 17, 2016 This is an alpha release of the Hyperledger Fabric intended to exercise the release logistics and stabilize a set of capabilities for developers to try out. 
 
-__Coming Soon__
+#### Key Features
 
-We will be documenting formal releases on this page
+#### Known Bugs
+
+#### Downloads
+##### Code branch
+##### Docker images
