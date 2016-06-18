@@ -11,6 +11,8 @@ June 17, 2016 This is an alpha release of the Hyperledger Fabric intended to exe
 1. Client SDK (Node.js), basic REST APIs and CLIs
 
 ##### Known Bugs
+1. #1895 Client SDK interfaces may crash if wrong parameter specified
+1. #1901 Slow response after a few hours of stress testing
 
 ##### Code Branch
 
