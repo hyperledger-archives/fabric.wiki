@@ -1,9 +1,16 @@
 ### Release v0.5-developer-preview
 June 17, 2016 This is an alpha release of the Hyperledger Fabric intended to exercise the release logistics and stabilize a set of capabilities for developers to try out. 
 
-#### Key Features
+##### Key Features
+1. Permissioned blockchain with immediate finality
+1. Chaincode (aka smart contract) execution environments
+   1. Docker container (user chaincode)
+   1. In-process with peer (system chaincode)
+1. Pluggable consensus with PBFT, NOOPS (development mode), SIEVE (prototype)
+1. Event framework supports pre-defined and custom events
+1. Client SDK (Node.js), basic REST APIs and CLIs
 
-#### Known Bugs
+##### Known Bugs
 
-#### Code Branch
+##### Code Branch
 
