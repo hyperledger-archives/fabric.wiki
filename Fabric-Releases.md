@@ -18,4 +18,4 @@ June 17, 2016 This is an alpha release of the Hyperledger Fabric intended to exe
 1. #1874 PBFT does not work after shutting down half of the peers, including the primary peer, and bring them back up
 
 ##### Code Branch
-
+[v0.5-developer-preview](https://github.com/hyperledger/fabric/tree/v0.5-developer-preview)
