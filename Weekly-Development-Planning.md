@@ -1,7 +1,7 @@
 #### June 20, 2016
 
-1. Release [v0.1.0-alpha]
-1. [Release procedure]()
+1. Release v0.5-developer-preview
+1. [Release procedure](https://github.com/hyperledger/fabric/wiki/Release-Process)
 
 #### June 13, 2016
 
