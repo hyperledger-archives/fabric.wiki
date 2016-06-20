@@ -2,6 +2,9 @@
 
 1. Release v0.5-developer-preview
 1. [Release procedure](https://github.com/hyperledger/fabric/wiki/Release-Process)
+1. Discuss PR resolution: Suggested to use part of this meeting and mid-weed slack channel to resolve PRs (5 at a time)
+1. Discuss new ideas: Use the emailing list hyperledger-fabric@lists.hyperledger.org to start the discussion; if can't resolve, we'll add it to the Monday agenda as appropriate
+1. Need a list of component experts so that the community can contact for help
 
 #### June 13, 2016
 
