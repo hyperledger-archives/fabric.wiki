@@ -83,7 +83,7 @@ There are three types of nodes:
     b. An **endorsing peer** or **endorser**. 
 
 
-3. **Consensus-fabric-node** or **consenter**: a node running the communication service that implements a delivery guarantee (such as atomic broadcast) typically by running consensus.
+3. **Consensus-service-node** or **consenter**: a node running the communication service that implements a delivery guarantee (such as atomic broadcast) typically by running consensus.
 
 Notice that consenters and clients do not maintain ledgers and blockchain state, only peers do. 
 
