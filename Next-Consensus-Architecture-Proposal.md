@@ -62,7 +62,7 @@ KVS operations are modeled as follows:
 * `put(k,v)`, for `k\in K` and `v\in V`, takes the blockchain state `s` and changes it to `s'` such that `s'(k)=(v,next(s(k).version))` with `s'(k')=s(k')` for all `k'!=k`.   
 * `get(k)` returns `s(k)`.
 * `list()` returns the largest subset `K'` of `K` such that for every `k` in `K'`: `s(k).value!=\bot`.
-* `delete(k,v)` is a special case of `put(k,v)`, where `v=\bot`.
+* `delete(k)` is equivalent to `put(k,\bot)`.
 
 Evolution of blockchain state (history) is kept in a *ledger*. Ledger is a hashchain of blocks of transactions. Transactions in the ledger are totally ordered. 
 
@@ -148,7 +148,7 @@ Peers are clients of the consensus service, to which the consensus service provi
 
 In the following we outline the high-level request flow for a transaction. 
 
-**Remark:** *Notice that the following protocol *does not* assume that all transactions are deterministic, i.e., it allows for non-deterministic transactions.*
+**Remark:** *Notice that the following protocol **does not** assume that all transactions are deterministic, i.e., it allows for non-deterministic transactions.*
 
 ### 2.1. The client creates a transaction and sends it to a submitting peer of its choice
 
