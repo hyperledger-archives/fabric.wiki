@@ -179,7 +179,9 @@ Recall that the state consists of key/value (k/v) pairs.  All k/v entries are ve
 
 An implementation may combine `verDep.writeset` with `stateUpdate` into a single data structure. 
 
-Then, `tran-proposal := (spID,clientID,chaincodeID,txContentType,txContent,stateUpdate,verDep)`, where `txContentType` defines what information pertaining to `txPayload` becomes part of `tran-proposal` as detailed below:
+Then, `tran-proposal := (spID,clientID,chaincodeID,txContentType,txContent,stateUpdate,verDep)`, 
+
+where `txContentType` defines what information pertaining to `txPayload` becomes part of `tran-proposal` as detailed below:
 
 | `txContentType` | `txContent` |
 | ------ | ----------- | 
