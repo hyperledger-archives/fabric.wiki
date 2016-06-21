@@ -1,4 +1,4 @@
-### Changes in the current sprint effecting the external APIs or system behavior
+### Changes in the master branch effecting the external APIs or system behavior
 
 
 ##### 4/07/2016 commit 33bc136 changed chaincode interface
