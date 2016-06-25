@@ -13,13 +13,13 @@
 * [Release Process](https://github.com/hyperledger/fabric/wiki/Release-Process)
 
 ### Proposals
+* [Fabric Next: Big Picture](Fabric-Next)
+* [Next Consensus Architecture Proposal](Next-Consensus-Architecture-Proposal)
+* [Next Ledger Architecture Proposal](Next-Ledger-Architecture-Proposal)
 * [Client SDK Specification](Client-SDK-Specification)
 * [Access Control Specification](Access-Control-Specification)
 * [Custom Events](Custom-Events-High-level-specification)
 * [System Chaincode](System-Chaincode-Specification)
-* [Deterministic Transaction](Deterministic-Transaction)
-* [Next Consensus Architecture Proposal](Next-Consensus-Architecture-Proposal)
-* [Next Ledger Architecture Proposal](Next-Ledger-Architecture-Proposal)
 
 ### Community
 
@@ -36,7 +36,6 @@
 * https://github.com/yeasy/docker-hyperledger
 
 ### Unofficial Community Tools
-* [Chaintool](https://github.com/ghaskins/chaintool)
 
 
 ### Open Source Projects Built on Hyperledger Fabric
