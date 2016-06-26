@@ -18,9 +18,15 @@ As described in the [next consensus architecture](Next-Consensus-Architecture-Pr
 Consenters may independently operate to form a consensus network, isolating from the other peer functions (submitting, endorsing and committing transactions). This capability allows the members to set up a consensus network such that it can serve multiple blockchains, which only need to deploy light peers (without consenter enabled). 
 
 ##### Chaincode
-1. Life-cycle management [issue 1127](https://github.com/hyperledger/fabric/issues/1127): A chaincode begins life at deployment and ends at termination (out of service). Along this timeline, there might be several upgrades either to fix bugs or to amend functions. We have implemented deployment (via Deploy Transaction) but have not done (completed) upgrade and terminate. Upgrading of a chaincode is not only involved code changes but also data (and potentially security) migration.
-1. Access control: Who may call a function of a chaincode
+Currently we have 2 types of chaincodes: System and user chaincodes. System chaincode is built with peer and initialized during peer startup, whereas, user chaincode is built during deploy transaction and runs in a sandbox (Docker container).
+
+System chaincode concept allows us to reorganize the peer chaincode services into system chaincodes. For example, chaincode life-cycle (deploy, upgrade, terminate), chaincode naming, key management, etc can be implemented as system chaincodes. 
+
+1. Life-cycle management [issue 1127](https://github.com/hyperledger/fabric/issues/1127): A chaincode begins life at deployment and ends at termination (out of service). Along this timeline, there might be several upgrades either to fix bugs or to amend functions. We have implemented deployment (via `Deploy` transaction) but have not done (completed) upgrade and terminate. Upgrading of a chaincode is not only involved code changes but also data (and potentially security) migration. We can implement chaincode life-cycle in a system chaincode, named "uber-chaincode", such that, to deploy a chaincode, we would send an `Invoke` transaction to the uber chaincode; similarly for update and terminate. This means that, our transaction types now would only consist of `Invoke` and `Query`. And `Deploy` transaction is no longer needed.
+
+1. Naming services: 
 1. Calling another chaincode:
+1. Access control: Who may call a function of a chaincode
 
 ##### Membership Services
 1. TCert attribute:
