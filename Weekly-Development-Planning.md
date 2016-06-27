@@ -1,5 +1,5 @@
 #### June 27, 2016
-1. Next generation items
+1. Next generation [items](Fabric-Next)
 1. 3 Pull requests resolution (Sheehan)
 1. Close issues
 
