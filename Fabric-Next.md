@@ -1,4 +1,4 @@
-***Status: Draft (not ready for review)***
+***Status: Draft (not ready for review; not yet prioritized)***
 
 This page containing a list of high-level items proposed for development of the next generation Fabric. It includes both existing feature enhancements and new features.
 
