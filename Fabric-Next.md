@@ -7,35 +7,57 @@ The key motivation for the next generation is modularization to achieve plug-abi
 ##### Deployment Scenarios
 The new architecture offers great flexibility in deployments. As the current generation, the simple 1 peer development environment, where a developer may quickly iterate over edit-compile-debug of the fabric code or a chaincode, is still intact. What change are the varieties of network deployment options, from a simple network of a few peers to a complex hundred of peers with different configurations possible.
 
-Conceptually a peer may perform all the functions (submitting, endorsing, ordering, and committing transactions); this is called full peer, or just peer. A partial or light peer may perform a specific task like consensus (ordering transactions) or a combination of submitting and endorsing, or committing transactions. A member of a network generally owes a peer and/or some light peers. For high availability, a member may deploy multiple peers but 1 endorsement vote. Currently we have 2 types of peers: Validating peer (VP) and none-validating peer (NVP). We may roughly think of VP as a full peer and NVP as a light peer with submitting and committing tasks.
+Conceptually a peer may perform all the functions (submitting, endorsing, ordering, and committing transactions); this is called full peer, or peer. A partial or light peer may perform a specific task like consensus (ordering transactions) or a combination of submitting, endorsing, and committing transactions. A member of a network generally owes a peer and/or some light peers. For high availability, a member may deploy multiple peers but 1 endorsement vote. Currently we have 2 types of peers: Validating peer (VP) and none-validating peer (NVP). We may roughly think of VP as a full peer and NVP as a light peer with submitting and committing tasks.
 
 ##### Network Deployment
-A simple network could be made up of several full peers, where each peer owed by a member with unique enrollment identity in a permissioned network. Building on this, a member may add more peers to increase availability and fail-over; however, these single-member peers must operate as a cluster with 1 vote on endorsement. A cluster of peers could be achieved by a shared ledger and a proxy to dispatch messages to the member peers. 
-
-As described in the [next consensus architecture](Next-Consensus-Architecture-Proposal), a committing peer doesn't require the ability to execute transactions, only validate the endorsements and read-sets to commit transactions. So a "light" member may only need a committing peer to maintain the ledger and appropriate chaincodes to support applications.
+A simple network could be made up of several full peers, where each peer owed by a member with unique enrollment identity in a permissioned network. Building on this, a member may add more peers to increase availability and to support fail-over; however, these single-member peers must operate as a cluster with 1 vote on endorsement. A cluster of peers could be achieved by a shared ledger and a proxy to dispatch messages to the member peers, or a leader-followers pattern.
 
 ##### Consensus Network
-Consenters may independently operate to form a consensus network, isolating from the other peer functions (submitting, endorsing and committing transactions). This capability allows the members to set up a consensus network such that it can serve multiple blockchains, which only need to deploy light peers (without consenter enabled). 
+Consenters may independently operate to form a consensus network, isolating from the other peer functions (submitting, endorsing and committing transactions). This capability allows the members to set up a consensus network such that it can serve multiple blockchains, which only need to deploy light peers (without consenter enabled). The consensus network can be agnostic to the transactions enabling data isolation such that submitters may replace the transaction payload with its hash.
 
 ##### Chaincode
-Currently we have 2 types of chaincodes: System and user chaincodes. System chaincode is built with peer and initialized during peer startup, whereas, user chaincode is built during deploy transaction and runs in a sandbox (Docker container).
+Currently we have 2 types of chaincodes: System and user chaincodes. System chaincode is built with the peer code and initialized during peer startup, whereas, user chaincode is built during deploy transaction and runs in a sandbox (default to Docker container).
 
-System chaincode concept allows us to reorganize the peer chaincode services into system chaincodes. For example, chaincode life-cycle (deploy, upgrade, terminate), chaincode naming, key management, etc can be implemented as system chaincodes. 
+System chaincode concept allows us to reorganize the peer chaincode services into system chaincodes. For example, chaincode life-cycle (deploy, upgrade, terminate), chaincode naming, key management, etc can be implemented as system chaincodes since these are "trusted" operations which require access to the peer. 
 
 1. Life-cycle management [issue 1127](https://github.com/hyperledger/fabric/issues/1127): A chaincode begins life at deployment and ends at termination (out of service). Along this timeline, there might be several upgrades either to fix bugs or to amend functions. We have implemented deployment (via `Deploy` transaction) but have not done (completed) upgrade and terminate. Upgrading of a chaincode is not only involved code changes but also data (and potentially security) migration. We can implement chaincode life-cycle in a system chaincode, named "uber-chaincode", such that, to deploy a chaincode, we would send an `Invoke` transaction to the uber chaincode; similarly for update and terminate. This means that, our transaction types now would only consist of `Invoke` and `Query`. And `Deploy` transaction is no longer needed.
 
 1. Naming services: 
 1. Calling another chaincode:
-1. Access control: Who may call a function of a chaincode
+1. Access control: Enable access control on chaincode deployment, function invocation
 
 ##### Membership Services
-1. TCert attribute:
+1. TCert attributes:
 1. Decentralization:
 1. Key rotation
 1. HSM support
 
-##### Ledger
-
 ##### Consensus
+1. Decouple consensus from peer: 
+1. Dynamic membership: Allowing peers to come and go
+1. Refactoring (submitter, endorser, committer)
+1. Consensus channels
 
+##### Ledger
+1. Transaction read/write-set
+1. Enhance API to enable pluggable data store
+1. Simulate transaction execution
+1. Data store reference implementation (file-base)
+1. World state cache
+1. Ability to archive/prune "spent" transactions
+1. SQL-like queries (point in time, filter)
+
+##### Protocol
+1. Enhance message structures
+2. Status codes and messages
+3. Error handling
+
+##### SDK
+1. Node.js
+1. Java
+
+##### Upgrade Fabric
+1. No protocol changes
+1. Protocol changes
+1. Ledger migration?
 
