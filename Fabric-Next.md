@@ -1,6 +1,6 @@
 ***Status: Draft (not ready for review; not yet prioritized)***
 
-This page containing a list of high-level items proposed for development of the next generation Fabric. It includes both existing feature enhancements and new features.
+This page contains a list of high-level items proposed for development of the next generation Fabric. It includes both existing feature enhancements and new features.
 
 The key motivation for the next generation is modularization to achieve plug-ability and concurrency. As outlined in the [next consensus architecture](Next-Consensus-Architecture-Proposal) and the [next ledger structure](Next-Ledger-Architecture-Proposal), we want to enable different implementations to plug in at different points, including consensus, storage, and membership services. We can achieve concurrency at endorsers and consenters based on the transaction endorsement policy, which allows driving multiple channels of consensus as a service.
 
@@ -23,7 +23,7 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Life-cycle management [issue 1127](https://github.com/hyperledger/fabric/issues/1127): A chaincode begins life at deployment and ends at termination (out of service). Along this timeline, there might be several upgrades either to fix bugs or to amend functions. We have implemented deployment (via `Deploy` transaction) but have not done (completed) upgrade and terminate. Upgrading of a chaincode is not only involved code changes but also data (and potentially security) migration. We can implement chaincode life-cycle in a system chaincode, named "uber-chaincode", such that, to deploy a chaincode, we would send an `Invoke` transaction to the uber chaincode; similarly for update and terminate. This means that, our transaction types now would only consist of `Invoke` and `Query`. And `Deploy` transaction is no longer needed.
 
 1. Naming services: 
-1. Calling another chaincode:
+1. Calling another chaincode with security
 1. Access control: Enable access control on chaincode deployment, function invocation
 
 ##### Membership Services
@@ -31,6 +31,7 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Decentralization:
 1. Key rotation
 1. HSM support
+1. Auditability
 
 ##### Consensus
 1. Decouple consensus from peer: 
@@ -48,16 +49,21 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. SQL-like queries (point in time, filter)
 
 ##### Protocol
-1. Enhance message structures
-2. Status codes and messages
-3. Error handling
+1. Enhance message structures: Remove unused or duplicated fields; version number
+1. Status codes and messages
+1. Error handling
+1. Extensions
 
 ##### SDK
-1. Node.js
+1. Nodejs: Event handling, REST API
 1. Java
+1. Go
+
+##### Transaction confidentiality
 
 ##### Upgrade Fabric
 1. No protocol changes
 1. Protocol changes
 1. Ledger migration?
 
+##### Integration (SoR)
