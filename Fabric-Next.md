@@ -20,10 +20,12 @@ Currently we have 2 types of chaincodes: System and user chaincodes. System chai
 
 System chaincode concept allows us to reorganize the peer chaincode services into system chaincodes. For example, chaincode life-cycle (deploy, upgrade, terminate), chaincode naming, key management, etc can be implemented as system chaincodes since these are "trusted" operations which require access to the peer. 
 
-1. Life-cycle management [issue 1127](https://github.com/hyperledger/fabric/issues/1127): A chaincode begins life at deployment and ends at termination (out of service). Along this timeline, there might be several upgrades either to fix bugs or to amend functions. We have implemented deployment (via `Deploy` transaction) but have not done (completed) upgrade and terminate. Upgrading of a chaincode is not only involved code changes but also data (and potentially security) migration. We can implement chaincode life-cycle in a system chaincode, named "uber-chaincode", such that, to deploy a chaincode, we would send an `Invoke` transaction to the uber chaincode; similarly for update and terminate. This means that, our transaction types now would only consist of `Invoke` and `Query`. And `Deploy` transaction is no longer needed.
+1. Life-cycle management [issue 1127](https://github.com/hyperledger/fabric/issues/1127): A chaincode begins life at deployment and ends at termination (out of service). Along this timeline, there might be several upgrades either to fix bugs or to amend functions. We have implemented deployment (via `Deploy` transaction) but have not done (completed) upgrade and terminate. Upgrading of a chaincode is not only involved code changes but also data (and potentially security) migration. We can implement chaincode life-cycle in a system chaincode, named "uber-chaincode", such that, to deploy a chaincode, we would send an `Invoke` transaction to the uber chaincode; similarly for upgrade and terminate. This means that, our transaction types now would only consist of `Invoke` and `Query`. And `Deploy` transaction is no longer needed.
 
-1. Naming services: 
-1. Calling another chaincode with security
+1. Naming service [issue 1077](https://github.com/hyperledger/fabric/issues/1077): Naming service is a system chaincode to map chaincode ID to a user-friendly name, allowing applications to use the name instead of the long ID to address a chaincode.
+ 
+1. Calling another chaincode with security: We currently have chaincode calling chaincode locally. This mode continues with added security
+
 1. Access control: Enable access control on chaincode deployment, function invocation
 
 ##### Membership Services
