@@ -55,7 +55,7 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Extensions
 
 ##### SDK
-1. Nodejs: Event handling, REST API
+1. Nodejs: Event handling, chaincode deployment API, REST API
 1. Java
 1. Go
 
