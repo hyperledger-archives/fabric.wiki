@@ -1,3 +1,8 @@
+#### June 27, 2016
+1. Next generation items
+1. 3 Pull requests resolution (Sheehan)
+1. Close issues
+
 #### June 20, 2016
 
 1. Release v0.5-developer-preview
