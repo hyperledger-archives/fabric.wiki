@@ -66,9 +66,13 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 ##### 2.6. SDK
 1. Nodejs: Event handling, chaincode deployment API, REST API
 1. Java
-1. Go
+1. Go ?
 
 ##### 2.7. Transaction confidentiality
+1. Application read-access management
+1. HSM support
+1. Key rotation
+1. Event security
 
 ##### 2.8. Upgrade Fabric
 1. No protocol changes
