@@ -17,16 +17,19 @@ A simple network could be made up of several full peers, where each peer owed by
 Consenters may independently operate to form a consensus network, isolating from the other peer functions (submitting, endorsing and committing transactions). This capability allows the members to set up a consensus network such that it can serve multiple blockchains, which only need to deploy light peers (without consenter enabled). The consensus network can be agnostic to the transactions enabling data isolation such that submitters may replace the transaction payload with its hash.
 
 #### 2. Detail Development Items
+The following items either come from the proposed next architecture or known enhancements to the existing functions. Each item will be associated with 1 or more issues, but they are all here for the big picture.
+
 ##### 2.1. Consensus
-1. Decouple consensus from peer: 
-1. Dynamic membership: Allowing peers to come and go
-1. Refactoring (submitter, endorser, committer)
-1. Consensus channels
+1. Decouple consensus from peer: We've been always wanting to separate the consensus module into its own gRPC process with a simple peer interface to enable other implementation to easily plugin.
+
+1. Dynamic membership: Allowing peers to come and go and the blockchain network should continue to operate according to the consensus algorithm.
+
+1. Consensus channels: A blockchain network has 1 consensus channel by default that every peer listens on; this is called public channel. We can establish a separate channel per confidential domain where only permitted peers may subscribe to. Transactions sent to a channel will be ordered respective to each other within the channel, so a batch only contains transactions from the channel, not from any other channels.
 
 ##### 2.2. Ledger
-1. Transaction read/write-set
-1. Enhance API to enable pluggable data store
+1. Transaction: A submitter composes a transaction consisting of [header, payload, rw-set] where rw-set is the set containing the state variables that the transaction reads from (read-set) and the state variables that the transaction writes to (write-set)
 1. Simulate transaction execution
+1. Enhance API to enable pluggable data store
 1. Data store reference implementation (file-base)
 1. World state cache
 1. Ability to archive/prune "spent" transactions
