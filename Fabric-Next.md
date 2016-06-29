@@ -51,8 +51,9 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Access control: The [TCert attributes](https://github.com/hyperledger/fabric/blob/master/docs/tech/attributes.md) provide a mechanism for the chaincode code to control whom may perform the function by matching the attributes with the intended permissions. For example, uber chaincode may control who can deploy chaincodes by adding access control logic to the `Deploy` function.
 
 ##### 2.4. Membership Services
-1. TCert attributes:
-1. Decentralization:
+1. TCert attributes: Continue the development of attributes as part of TCert, including backend API for external systems to inject attributes and encryption of the attribute values.
+
+1. Decentralization: 
 1. Key rotation
 1. HSM support
 1. Auditability
