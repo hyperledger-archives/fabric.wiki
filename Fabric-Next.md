@@ -33,9 +33,11 @@ The following items either come from the proposed next architecture or known enh
 
 1. File-based datastore: This is the default (reference) implementation, where blocks (transaction log) are stored in structured files as marshaled objects such that data replication is a matter of copying files.
 
-1. World state cache
-1. Ability to archive/prune "spent" transactions
-1. SQL-like queries (point in time, filter)
+1. World state cache: For better performance, we need to cache the state to help submitters quickly build the rw-set.
+
+1. Ability to archive/prune "spent" transactions: To reduce the size of the ledger, peers may removed the transactions that are no longer needed (of course that transaction must have been archived) for operation. A transaction is not needed to be in the ledger when its write-set has been consumed. We don't think that it is necessary to remove the block structure since it is small and fixed, but we can retain the transaction ID in the block.
+
+1. SQL-like queries (point in time, filter): Many requests from developers to provide ability to query states or transactions with some filters.
 
 ##### 2.3. Chaincode
 Currently we have 2 types of chaincodes: System and user chaincodes. System chaincode is built with the peer code and initialized during peer startup, whereas, user chaincode is built during deploy transaction and runs in a sandbox (default to Docker container).
