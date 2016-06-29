@@ -61,20 +61,18 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Auditability
 
 ##### 2.5. Protocol
-1. Enhance message structures: Remove unused or duplicated fields; version number
-1. Status codes and messages
-1. Error handling
-1. Extensions
+1. Enhance message structures: Remove unused or duplicated fields; add version number.
+1. Status codes and messages: Standardize the response message status codes and their messages.
+1. Error handling: Standardize the error messages and their handling such as when to bow out vs log and move on vs propagate up the chain.
+1. Extensions: How to extend the message protocol to allow the application to add more fields.
 
 ##### 2.6. SDK
-1. Nodejs: Event handling, chaincode deployment API, REST API
-1. Java
-1. Go ?
+1. Nodejs: Event handling, chaincode deployment API
+1. Java: Similar to Node.js SDK
+1. Go ? Any need for Golang SDK?
 
 ##### 2.7. Transaction confidentiality
 1. Application read-access management
-1. HSM support
-1. Key rotation
 1. Event security
 
 ##### 2.8. Upgrade Fabric
@@ -82,6 +80,6 @@ We divide the fabric upgrade into 3 phases to gradually build up the capabilitie
 
 1. Bug fixes: This is applying patches to the peer code such that no backward compatibility needed. The thought here is that one may just replace the peer code with the new build, and it should resume.
 1. Protocol changes: This kind of updates requires backward compatibility.
-1. Ledger migration?
+1. Ledger migration? We don't anticipate this kind of updates any time soon.
 
 ##### 2.9. Integration (SoR)
