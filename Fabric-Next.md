@@ -21,11 +21,30 @@ The following items either come from the proposed next architecture or known enh
 
 ##### 2.1. Consensus
 1. Decouple consensus from peer: We've been always wanting to separate the consensus module into its own gRPC process with a simple peer interface to enable other implementation to easily plugin.
+    1. come up with a centralized consensus service implementation (single consenter)
+    1. after this, we split peer development and consensus development and work in parallel
 
-1. Dynamic membership: Allowing peers to come and go and the blockchain network should continue to operate according to the consensus algorithm.
+1. Work on peer implementation per the [new architecture proposal](https://github.com/hyperledger/fabric/wiki/Next-Consensus-Architecture-Proposal)
+    1. Implement basic peer level protocols (Sections 1-5). (IBM Haifa Research Lab will also work in parallel on peer-to-peer communication facilities. We need to see how do we integrate with them)
+    1. Add peer reconfiguration
+    1. Add support for confidential chaincodes
+
+1. Work on extracting PBFT as the consensus service from the current codebase
+    1. Investigate plugging in Apache Kafka as a pilot distributed consensus service (although crash-tolerant)
+    1. go to more elaborate protocols instead of PBFT
 
 1. Consensus channels: A blockchain network has 1 consensus channel by default that every peer listens on; this is called public channel. We can establish a separate channel per confidential domain where only permitted peers may subscribe to. Transactions sent to a channel will be ordered respective to each other within the channel, so a batch only contains transactions from the channel, not from any other channels.
 
+1. Dynamic membership: Allowing peers to come and go and the blockchain network should continue to operate according to the consensus algorithm.
+
+1. Remove classic and sieves modes, merge batch with core
+
+1. Implement whitelisting of nodes running consensus
+
+1. Bound the number of incoming transactions
+
+2. Prevent censorship of requests
+  
 ##### 2.2. Ledger
 1. Transaction rw-set: A submitter composes a transaction consisting of [header, payload, rw-set] where rw-set is the set containing the state variables that the transaction reads from (read-set) and the state variables that the transaction writes to (write-set). The rw-set is created via transaction execution simulation (not writing to database). This simulation is also done by the endorsers of the transaction to fulfill the endorsement policy of the transaction.
 
