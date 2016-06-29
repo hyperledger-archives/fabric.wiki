@@ -78,8 +78,10 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Event security
 
 ##### 2.8. Upgrade Fabric
-1. No protocol changes
-1. Protocol changes
+We divide the fabric upgrade into 3 phases to gradually build up the capabilities.
+
+1. Bug fixes: This is applying patches to the peer code such that no backward compatibility needed. The thought here is that one may just replace the peer code with the new build, and it should resume.
+1. Protocol changes: This kind of updates requires backward compatibility.
 1. Ledger migration?
 
 ##### 2.9. Integration (SoR)
