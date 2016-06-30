@@ -75,7 +75,8 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Go ? Any need for Golang SDK?
 
 ##### 2.7. Transaction confidentiality
-1. Application read-access management
+1. Endorsers
+1. Users
 1. Event security
 
 ##### 2.8. Upgrade Fabric
