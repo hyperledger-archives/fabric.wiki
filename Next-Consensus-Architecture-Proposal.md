@@ -191,7 +191,7 @@ The submitting peer `spID` sends the transaction to an endorsing peer `epID` usi
 
 `<PROPOSE,txPayload,tran-proposal>`
 
-**Possible optimization:** `txPayload` may be omitted from a `PROPOSE` message if an endorser given can retrieve deterministically `txPayload` from `tran-proposal` (e.g., if `tran-proposal.txContentBlob=txPayload`). 
+**Possible optimization:** `txPayload` may be omitted from a `PROPOSE` message if an endorser can retrieve deterministically `txPayload` from `tran-proposal` (e.g., if `tran-proposal.txContentBlob=txPayload`). 
 
 Finally, the submitting peer stores `tran-proposal` and `tid` in memory and waits for responses from endorsing peers.
 
