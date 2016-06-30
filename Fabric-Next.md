@@ -52,17 +52,16 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 
 1. Naming service [issue 1077](https://github.com/hyperledger/fabric/issues/1077): Naming service is a system chaincode to map chaincode ID to a user-friendly name, allowing applications to use the name instead of the long ID to address a chaincode.
  
-1. Calling another chaincode with security: We currently have chaincode calling chaincode locally but without security. Security means both access control and transaction confidentiality, which means whether the callee is visible to the caller. Multiple confidential domains complicate the picture, so the first implementation should focus on chaincode calling chaincode within the same confidential domain and calling a chaincode in the "public" domain.
+1. Calling another chaincode with security: We currently have chaincode calling chaincode locally but without security. Security means both access control and transaction confidentiality, which means whether the callee is visible to the caller. Multiple confidential domains complicate the picture, so the first implementation should focus on chaincode calling chaincode within the same confidential domain. Calling a chaincode in the "public" domain should allow only queries since changes to a chaincode state requires a transaction visible to that chaincode's endorsers.
 
 1. Access control: The [TCert attributes](https://github.com/hyperledger/fabric/blob/master/docs/tech/attributes.md) provide a mechanism for the chaincode code to control whom may perform the function by matching the attributes with the intended permissions. For example, uber chaincode may control who can deploy chaincodes by adding access control logic to the `Deploy` function.
 
 ##### 2.4. Membership Services
-1. TCert attributes: Continue the development of attributes as part of TCert, including backend API for external systems to inject attributes and encryption of the attribute values.
-
-1. Decentralization: 
-1. Key rotation
-1. HSM support
-1. Auditability
+1. TCert attributes: We continue the development of attributes as part of TCert, including backend API for external systems to inject attributes and encryption of the attribute values.
+1. Decentralization: Members of a network want ability to enroll their users.
+1. Key rotation: Ability to replace peer key as a system chaincode transaction. 
+1. HSM support: Ability to work with HSM to protect keys.
+1. Auditability: Provide auditing APIs
 
 ##### 2.5. Protocol
 1. Enhance message structures: Remove unused or duplicated fields; add version number.
