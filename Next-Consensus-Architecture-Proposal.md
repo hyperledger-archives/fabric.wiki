@@ -10,7 +10,7 @@ The architecture has the following advantages compared to the design in which pe
 
 * **Scalability.** As the endorser nodes responsible for particular chaincode are orthogonal to the consenters, the system may *scale* better than if these functions were done by the same nodes. In particular, this results when different chaincodes specify disjoint endorsers, which introduces a partitioning of chaincodes between endorsers and allows parallel chaincode execution (endorsement). Besides, chaincode execution, which can potentially be costly, is removed from the critical path of the consensus service.
 
-* **Confidentiality.** The architecture also facilitates deployment chaincodes whose state is part of the blockchain state but that should remain *confidential* outside its endorsers.
+* **Confidentiality.** The architecture also facilitates deployment of chaincodes whose state is part of the blockchain state but that should remain *confidential* outside its endorsers.
 
 * **Consensus modularity.** The architecture is *modular* and allows pluggable consensus implementations.
 
@@ -179,18 +179,9 @@ Recall that the state consists of key/value (k/v) pairs.  All k/v entries are ve
 
 An implementation may combine `verDep.writeset` with `stateUpdate` into a single data structure. 
 
-Then, `tran-proposal := (spID,clientID,chaincodeID,txContentType,txContent,stateUpdate,verDep)`, 
+Then, `tran-proposal := (spID,chaincodeID,txContentBlob,stateUpdate,verDep)`, 
 
-where `txContentType` defines what information pertaining to `txPayload` becomes part of `tran-proposal` as detailed below:
-
-| `txContentType` | `txContent` |
-| ------ | ----------- | 
-| `TRANSPARENT` | `txPayload` |
-|`OPAQUE`| `HASH(txPayload)` |
-|`COMMITMENT`| `Commitment(txPayload)` |
-|`NONE`| null | 
-
-Notice that the specification of function `Commitment()` is postponed to Section 6.
+where `txContentBlob` is chaincode/transaction specific information that is treated as an opaque blob by the fabric. The intention is to have `txContentBlob` used as some representation of `txPayload` (e.g., `txContentBlob=txPayload`, or `txContentBlob=HASH(txPayload)`, or in general `txContentBlob=f(txPayload)`, where f is chaincode specific function).
 
 Cryptographic hash of `tran-proposal` is used by all nodes as a unique transaction identifier `tid` (i.e., `tid=HASH(tran-proposal)`).
 
@@ -198,9 +189,9 @@ The submitting peer then sends the transaction (i.e., `tran-proposal`) to the en
 
 The submitting peer `spID` sends the transaction to an endorsing peer `epID` using the following message:
 
-`<PROPOSE,txPayload,tran-proposal,spSig>`
+`<PROPOSE,txPayload,tran-proposal>`
 
-where `spSig` is the signature of the submitting peer (with id `tran-proposal.spID`) on `(PROPOSE, tid)`. `txPayload` may be omitted from a `PROPOSE` message if `tran-proposal` contains `txPayload` (i.e., `tran-proposal.txContentType=TRANSPARENT`). 
+**Possible optimization:** `txPayload` may be omitted from a `PROPOSE` message if in `tran-proposal.txContentBlob=txPayload`. 
 
 Finally, the submitting peer stores `tran-proposal` and `tid` in memory and waits for responses from endorsing peers.
 
@@ -213,8 +204,6 @@ Finally, the submitting peer stores `tran-proposal` and `tid` in memory and wait
 When a transaction in `tran-proposal` is delivered to a connected endorsing peer for the chaincode `tran-proposal.chaincodeID` by means of a `PROPOSE` message, the endorsing peer performs the following steps:
 
 * Endorser checks whether `txPayload` matches the corresponding hash contained within `tran-proposal` and if `spSig` verifies. If not, the endorser discards the `PROPOSE` message.  
-
-**TODO** Decide on the necessity of `spSig` verification above (in case there is authenticated point-to-point communication over TLS as in HL as of May 2016).
 
 * If the above check succeeds, the endorser simulates the transaction (using `txPayload`) and verifies that the state update and dependency information are correct. If everything is valid, the peer digitally signs the statement `(TRANSACTION-VALID, tid)` producing signature `epSig`. The endorsing peer then sends `<TRANSACTION-VALID, tid,epSig>` message to the submitting peer (`tran-proposal.spID`). 
 
