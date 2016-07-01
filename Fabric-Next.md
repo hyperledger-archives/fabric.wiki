@@ -29,12 +29,12 @@ After implementing SOLO  we can parallelize peer development (Sec 2.1.1) and con
 1. Implement basic submitting-endorsing-committing peer communication and protocols following https://github.com/hyperledger/fabric/wiki/Next-Consensus-Architecture-Proposal incl. state transfer. This requires a lot of interaction with Ledger development (Sec 2.2)
 1. Implement basic endorsement policies. Basic endorsement policies should be very static to begin with, e.g., a fixed set of endorsers' signatures is needed to endorse a transaction (e.g., `t` endorsers out of `n`).
 1. Have the first version of the peer framework successfully tested against SOLO consensus service.
-1. Explore richer endorsement policy specifications (but not too rich - we do not want another chaincode in the ndorsement policy).
+1. Explore richer endorsement policy specifications (but not too rich - we do not want another chaincode in the endorsement policy).
 1. Implement peer reconfiguration (addition/removal of peers, both committing peers and endorsers).
 1. Implement peer support for confidential chaincodes (could be done in paralel with some items above)  
 
 ###### 2.1.2 Consensus service development (after SOLO)
-
+1. Consensus channels: A blockchain network has 1 consensus channel by default that every peer listens on; this is called public channel. We can establish a separate channel per confidential domain where only permitted peers may subscribe to. Transactions sent to a channel will be ordered respective to each other within the channel, so a batch only contains transactions from the channel, not from any other channels.
 1. Extract PBFT as a stand-alone consensus service from v0.5 codebase
 1. (optionally) plug in Apache Kafka as the (crash-tolerant) consensus service in HL. This would be a nice exercise, and will also give us some rough idea of what is the upper bound on performance of the future consensus service. Moreover, for a certain, limited number of use-cases, even a crash-tolerant consensus service would be sufficient and here Kafka as the HL consensus service may fit nicely.
 1. Implement support for consenter reconfiguration (dynamic membership)
