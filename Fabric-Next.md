@@ -20,15 +20,30 @@ Consenters may independently operate to form a consensus network, isolating from
 The following items either come from the proposed next architecture or known enhancements to the existing functions that have been circulated as **issues**. Each item will be associated with 1 or more issues, but they are all here for the big picture.
 
 ##### 2.1. Consensus
-1. Decouple consensus from peer: We've been always wanting to separate the consensus module into its own gRPC process with a simple peer interface to enable other implementation to easily plugin.
+1. Decouple consensus from peer: Start with an implementation of a centralized consensus service that runs on a single consenter (lets call this "SOLO" consensus) with the broadcast/deliver API as described in https://github.com/hyperledger/fabric/wiki/Next-Consensus-Architecture-Proposal. SOLO consensus is to be seen for v2 what NOOPS is for v0.5, i.e., a straightforward consensus service implementation that facilitates the development of components in parallel. SOLO is to be used in development and testing but, obviously, not in production.
 
-1. Define consensus protocols
-1. Extracting PBFT
-1. Consensus channels: A blockchain network has 1 consensus channel by default that every peer listens on; this is called public channel. We can establish a separate channel per confidential domain where only permitted peers may subscribe to. Transactions sent to a channel will be ordered respective to each other within the channel, so a batch only contains transactions from the channel, not from any other channels.
+After implementing SOLO  we can parallelize peer development (Sec 2.1.1) and consensus service development (Sec 2.1.2).
 
-1. Dynamic membership: Allowing peers to come and go, and the blockchain network should continue to operate according to the consensus algorithm.
+###### 2.1.1 Peer development
 
-1. Bound the number of incoming transactions
+1. Implement basic submitting-endorsing-committing peer communication and protocols following https://github.com/hyperledger/fabric/wiki/Next-Consensus-Architecture-Proposal incl. state transfer. This requires a lot of interaction with Ledger development (Sec 2.2)
+1. Implement basic endorsement policies. Basic endorsement policies should be very static to begin with, e.g., a fixed set of endorsers' signatures is needed to endorse a transaction (e.g., `t` endorsers out of `n`).
+1. Have the first version of the peer framework successfully tested against SOLO consensus service.
+1. Explore richer endorsement policy specifications (but not too rich - we do not want another chaincode in the ndorsement policy).
+1. Implement peer reconfiguration (addition/removal of peers, both committing peers and endorsers).
+1. Implement peer support for confidential chaincodes (could be done in paralel with some items above)  
+
+###### 2.1.2 Consensus service development (after SOLO)
+
+1. Extract PBFT as a stand-alone consensus service from v0.5 codebase
+1. (optionally) plug in Apache Kafka as the (crash-tolerant) consensus service in HL. This would be a nice exercise, and will also give us some rough idea of what is the upper bound on performance of the future consensus service. For some, limited set of use-cases. Even a crash-tolerant consensus service would be sufficient and here Kafka fits nicely.
+1. Implement support for consenter reconfiguration (dynamic membership)
+1. Add support for multiple channels in consensus service (similar to Kafka topics) 
+1. Implement novel scalable BFT consensus protocols, replacing PBFT. Non-exhaustive list of candidate protocols/frameworks includes  
+   * The next 700 BFT protocols http://dl.acm.org/citation.cfm?id=2658994
+   * XFT protocols http://arxiv.org/abs/1502.05831
+   * and others (including entirely novel ones)
+
   
 ##### 2.2. Ledger
 1. Transaction rw-set: A submitter composes a transaction consisting of [header, payload, rw-set] where rw-set is the set containing the state variables that the transaction reads from (read-set) and the state variables that the transaction writes to (write-set). The rw-set is created via transaction execution simulation (not writing to database). This simulation is also done by the endorsers of the transaction to fulfill the endorsement policy of the transaction.
