@@ -36,7 +36,7 @@ After implementing SOLO  we can parallelize peer development (Sec 2.1.1) and con
 ###### 2.1.2 Consensus service development (after SOLO)
 
 1. Extract PBFT as a stand-alone consensus service from v0.5 codebase
-1. (optionally) plug in Apache Kafka as the (crash-tolerant) consensus service in HL. This would be a nice exercise, and will also give us some rough idea of what is the upper bound on performance of the future consensus service. For some, limited set of use-cases. Even a crash-tolerant consensus service would be sufficient and here Kafka fits nicely.
+1. (optionally) plug in Apache Kafka as the (crash-tolerant) consensus service in HL. This would be a nice exercise, and will also give us some rough idea of what is the upper bound on performance of the future consensus service. Moreover, for a certain, limited number of use-cases, even a crash-tolerant consensus service would be sufficient and here Kafka as the HL consensus service may fit nicely.
 1. Implement support for consenter reconfiguration (dynamic membership)
 1. Add support for multiple channels in consensus service (similar to Kafka topics) 
 1. Implement novel scalable BFT consensus protocols, replacing PBFT. Non-exhaustive list of candidate protocols/frameworks includes  
