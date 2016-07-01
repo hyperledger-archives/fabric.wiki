@@ -60,6 +60,7 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. TCert attributes: We continue the development of attributes as part of TCert, including backend API for external systems to inject attributes and encryption of the attribute values.
 1. Decentralization: Members of a network want ability to enroll their users.
 1. Key rotation: Ability to replace peer key as a system chaincode transaction. 
+1. Key revocation: Ability to revoke a key as a system chaincode transaction.
 1. HSM support: Ability to work with HSM to protect keys.
 1. Auditability: Provide auditing APIs
 
@@ -73,6 +74,8 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. Nodejs: Event handling, chaincode deployment API
 1. Java: Similar to Node.js SDK
 1. Go ? Any need for Golang SDK?
+1. Depreciate REST from peer
+1. CLIs to use Nodejs SDK
 
 ##### 2.7. Transaction confidentiality
 1. Endorsers
