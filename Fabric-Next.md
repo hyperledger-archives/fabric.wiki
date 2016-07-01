@@ -44,7 +44,13 @@ After implementing SOLO  we can parallelize peer development (Sec 2.1.1) and con
    * XFT protocols http://arxiv.org/abs/1502.05831
    * and others (including entirely novel ones)
 
-  
+###### 2.1.3 Other consensus items
+1. Dynamic membership: Allowing peers to come and go and the blockchain network should continue to operate according to the consensus algorithm.
+1. Remove classic and sieves modes, merge batch with core
+1. Implement whitelisting of nodes running consensus (issue [#756](https://github.com/hyperledger/fabric/issues/756))
+1. Bound the number of incoming transactions
+1. Prevent censorship of requests
+
 ##### 2.2. Ledger
 1. Transaction rw-set: A submitter composes a transaction consisting of [header, payload, rw-set] where rw-set is the set containing the state variables that the transaction reads from (read-set) and the state variables that the transaction writes to (write-set). The rw-set is created via transaction execution simulation (not writing to database). This simulation is also done by the endorsers of the transaction to fulfill the endorsement policy of the transaction.
 
