@@ -99,8 +99,27 @@ System chaincode concept allows us to reorganize the peer chaincode services int
 1. CLIs to use Nodejs SDK
 
 ##### 2.7. Transaction confidentiality
-1. Endorsers
-1. Users
+
+1. Support mode flexible user-level confidentiality policies, i.e., encrypt transaction contents in a way, such that:
+   1. The content content of transactions associated to a chaincode (where content is transaction payload and associated 
+      state updates) is decryptable to the chaincode creator, and a subset of users (dynamically) managed by the 
+      chaincode-creator.
+   1. The content of transactions (e.g., payload) can be decryptable only by the invoker and a set of users specified by 
+      the latter.
+   1. With the consent of the chaincode creator, chaincode state updates caused by that chaincode' (invoke) transaction,  
+      can be decryptable by the invoker/set of users specified by the invoker.
+1. Support for basic endorser-level confidentiality policies, i.e., encrypt transaction contents, such that:
+   1. Only the set of endorsers that are indicated to be included in the `endorserSet` of that chaincode (defined by the
+      chaincode creator at deploy time) can decrypt the details of the transaction, execute the associated chaincode, and 
+      specify/endorse subsequent state updates. 
+
+1. Support for confidentiality-preserving events. That is, we offer the ability to confidential chaincodes to emit 
+   events that only authorized event recipients (users) can read (decrypt).
+
+1. Basic support for chaincode to chaincode invocation for confidential contracts that belong to the same confidentiality 
+   domain (e.g., all endorsers of the chain). 
+
+
 1. Event security
 
 ##### 2.8. Upgrade Fabric
