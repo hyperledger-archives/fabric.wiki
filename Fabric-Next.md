@@ -129,4 +129,11 @@ We divide the fabric upgrade into 3 phases to gradually build up the capabilitie
 1. Protocol changes: This kind of updates requires backward compatibility.
 1. Ledger migration? We don't anticipate this kind of updates any time soon.
 
-##### 2.9. Integration (SoR)
+##### 2.9. Integration with External Applications for Events and Data
+The following features are proposed to allow a Hyperledger-based network to interact with external applications via events and APIs.
+
+1. Plug-able support for external message queues for event subscription. An organization should be able to configure the peer node it owns to pump event messages from the node into a message queue for application integration purposes and (internal) business process management.
+
+2. Plug-able support for external message queues for async transaction submission. An organization should be able to configure the peer node it owns to take transaction submissions from a message queue in order to better handle peak load. This essentially enables asynchronous APIs for transaction submissions.
+
+3. Support calling external APIs (public or protected) from inside chaincode without introducing non-determinism. Other blockchain technologies rely on an "oracle" role to accomplish this. In V2 architecture, the submitting peer can make the API call once during transaction simulation and pass the resulting data along to endorsers which will not need to call the APIs again (which would introduce non-determinism).
