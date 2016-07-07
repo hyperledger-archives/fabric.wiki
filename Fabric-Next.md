@@ -134,6 +134,6 @@ The following features are proposed to allow a Hyperledger-based network to inte
 
 1. Plug-able support for external message queues for event subscription. An organization should be able to configure the peer node it owns to pump event messages from the node into a message queue for application integration purposes and (internal) business process management.
 
-2. Plug-able support for external message queues for async transaction submission. An organization should be able to configure the peer node it owns to take transaction submissions from a message queue in order to better handle peak load. This essentially enables asynchronous APIs for transaction submissions.
+2. Plug-able support for external message queues for async transaction submission. An organization should be able to configure the peer node it owns to take transaction submissions from a message queue in order to better handle peak load (load leveling). This essentially enables asynchronous APIs for transaction submissions.
 
 3. Support calling external APIs (public or protected) from inside chaincode without introducing non-determinism. Other blockchain technologies rely on an "oracle" role to accomplish this. In V2 architecture, the submitting peer can make the API call once during transaction simulation and pass the resulting data along to endorsers which will not need to call the APIs again (which would introduce non-determinism).
