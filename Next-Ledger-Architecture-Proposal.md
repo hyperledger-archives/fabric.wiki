@@ -30,111 +30,170 @@ The motivation for exploring a new ledger architecture is based on community fee
 Proposed API in Go pseudocode
 
 ```
-type TxSimulationRead struct {
-	ChaincodeID string
-	Key         string
-	Version     string // auto-incrementing number or previous TxId
+// Encryptor is an interface that a ledger implementation can use for Encrypt/Decrypt the chaincode state
+type Encryptor interface {
+	Encrypt([]byte) []byte
+	Decrypt([]byte) []byte
 }
 
-type TxSimulationWrite struct {
-	Read     TxSimulationRead
-	NewValue []byte
+// PeerMgmt is an interface that a ledger implementation expects from peer implementation
+type PeerMgmt interface {
+	// IsPeerEndorserFor returns 'true' if the peer is endorser for given chaincodeID
+	IsPeerEndorserFor(chaincodeID string) bool
+
+	// ListEndorsingChaincodes return the chaincodeIDs for which the peer acts as one of the endorsers
+	ListEndorsingChaincodes() []string
+
+	// GetEncryptor returns the Encryptor for the given chaincodeID
+	GetEncryptor(chaincodeID string) (Encryptor, error)
 }
 
-type TxSimulationReadWriteSet struct {
-	ReadSet  []TxSimulationRead
-	WriteSet []TxSimulationWrite
+// In the case of a confidential chaincode, the simulation results from ledger are expected to be encrypted using the 'Encryptor' corresponding to the chaincode.
+// Similarly, the blocks returned by the GetBlock(s) method of the ledger are expected to have the state updates in the encrypted form.
+// However, internally, the ledger can maintain the latest and historical state for the chaincodes for which the peer is one of the endorsers - in plain text form.
+// TODO - Is this assumption correct?
+
+// General purpose interface for forcing a data element to be serializable/de-serializable
+type DataHolder interface {
+	GetData() interface{}
+	GetBytes() []byte
+	DecodeBytes(b []byte) interface{}
 }
 
-type SimulatedTransaction struct {
-	// add TxSimulationReadWriteSet into payload
-	tx protos.Transaction
+type SimulationResults interface {
+	DataHolder
 }
 
-type RawBlock struct {
-	// blk contains
-	blk protos.Block
+type QueryResult interface {
+	DataHolder
 }
 
 type BlockHeader struct {
 }
 
-type RangeScanIterator interface {
+type PrunePolicy interface {
+}
 
+type BlockRangePrunePolicy PrunePolicy
+
+// QueryExecutor executes the queries
+// Get* methods are for supporting KV-based data model. ExecuteQuery method is for supporting a rich datamodel and query support
+//
+// TODO - Shall the KV based model be also supported via 'ExecuteQuery' method.
+// i.e., instead of invoking 'GetState', a chaincode would invoke - ExecuteQuery("GetState for myKey")
+// and instead of invoking 'GetStateRangeScanIterator', a chaincode would invoke - ExecuteQuery("GetStateRangeScanIterator for keys between startKey and endKey")
+// The benefits include the uniformity across data-models, Allowing extensible query support without requiring change in shim infrastructure.
+// However, the downside is the additional step of parsing the query
+//
+// ExecuteQuery method in the case of a rich data model is expected to support queries on
+// latest state, historical state and on the intersection of state and transactions
+type QueryExecutor interface {
+	GetState(key string) ([]byte, error)
+	GetStateRangeScanIterator(startKey string, endKey string) (ResultsIterator, error)
+	GetStateMultipleKeys(keys []string) ([][]byte, error)
+	GetTransactionsForKey(key string) (ResultsIterator, error)
+
+	ExecuteQuery(query string) (ResultsIterator, error)
+}
+
+// TxSimulator simulates a transaction on a consistent snapshot of the as recent state as possible
+type TxSimulator interface {
+	QueryExecutor
+	StartNewTx()
+
+	// KV data model
+	SetState(key string, value []byte)
+	DeleteState(key string)
+	SetStateMultipleKeys(kvs map[string][]byte)
+
+	// for supporting rich data model (see comments on QueryExecutor above)
+	ExecuteUpdate(query string)
+
+	// This can be a large payload
+	CopyState(sourceChaincodeID string) error
+
+	// GetTxSimulationResults encapsulates the results of the transaction simulation.
+	// This should contain enough detail for
+	// - The update in the chaincode state that would be caused if the transaction is to be committed
+	// - The environment in which the transaction is executed so as to be able to decide the validity of the enviroment
+	//   (at a later time on a different peer) during committing the transactions
+	// Different ledger implementation (or configurations of a single implementation) may want to represent the above two pieces
+	// of information in different way in order to support different data-models or optimize the information representations.
+	// TODO detailed illustration of a couple of representations.
+	GetTxSimulationResults() SimulationResults
+	HasConflicts() bool
+	Clear()
+}
+
+type ResultsIterator interface {
 	// Next moves to next key-value. Returns true if next key-value exists
 	Next() bool
-
 	// GetKeyValue returns next key-value
-	GetKeyValue() (string, []byte)
-
+	GetResult() QueryResult
 	// Close releases resources occupied by the iterator
 	Close()
 }
 
-type TxSimulator interface {
+// Ledger represents the 'final ledger'. In addition to implement the methods inherited from the BasicLedger,
+// it provides the handle to objects for querying the chaincode state and executing chaincode transactions.
+type Ledger interface {
+	BasicLedger
+	// NewTxSimulator gives handle to a transaction simulator for given chaincode and given fork (represented by blockHash)
+	// A client can obtain more than one 'TxSimulator's for parallel execution. Any synchronization should be performed at the
+	// implementation level if required
+	NewTxSimulator(chaincodeID string, blockHash string) (TxSimulator, error)
 
-	// These return the most recent value for a given key
-	GetState(chaincodeID string, key string) ([]byte, error)
-	SetState(chaincodeID string, key string, value []byte)
-	GetStateRangeScanIterator(chaincodeID string, startKey string, endKey string) RangeScanIterator
-	DeleteState(chaincodeID string, key string)
-	GetStateMultipleKeys(chaincodeID string, keys []string) ([][]byte, error)
-	SetStateMultipleKeys(chaincodeID string, kvs map[string][]byte)
-	// This can be a large payload
-	CopyState(sourceChaincodeID string, destChaincodeID string) error
-	GetReadWriteSet() *TxSimulationReadWriteSet
-	HasConflicts() bool
-	Clear()
+	// NewQueryExecuter gives handle to a query executer for given chaincode and given fork (represented by blockHash)
+	// A client can obtain more than one 'QueryExecutor's for parallel execution. Any synchronization should be performed at the
+	// implementation level if required
+	NewQueryExecuter(chaincodeID string, blockHash string) (QueryExecutor, error)
 
-	// Return transaction or value? Possibly need both?
-	ExecuteQuery(query string) []*protos.Transaction
-
-	// Returns latest transactions and previous transactions in order
-	GetTransactionsForKey(chaincodeID string, key string)  (<-chan *protos.Transaction, <-chan error, error)
+	// CheckpointPerformed is expected to be invoked by the consensus algorithm when it completes a checkpoint across peers
+	// On the invoke of this method, the block in the 'RawLedger' between the 'corresponding to the block currently checkpointed' and
+	// 'corresponding to the block checkpointed last time' can be pruned.
+	// (Pruning the raw blocks would need an additional time based factor as well, if forks are to be supported in the raw ledger.)
+	// (Does raw ledger in the case of a consensus that allow forks (e.g., PoW) make sense at all? Or practically, these consensus
+	// would always produce the final blocks that contains validated transactions).
+	CheckpointPerformed(blockHash string)
 }
 
-type Ledger interface {
+// RawLedger implements methods required by 'raw ledger'
+// CommitBlock() of RawLedger is expected to be invoked by the consensus algorithm when a new block is constructed.
+// Upon receiving the new block, it is expected to be 'processed' by the ledger - the processing includes -
+// preserving the raw block, validating each transaction in the block, discarding the invalid transactions,
+// preparing the final block with the rmaining (i.e. valid) transactions and committing the final block (including updating the state).
+// The raw block should not be deleted as yet - until the corresponding 'final block' is included in one of the following checkpoint performed by the consensus.
+type RawLedger interface {
+	BasicLedger
+}
 
-	//NewTxSimulator is expected to be used by a transaction simulation module.
-	NewTxSimulator() (TxSimulator, error)
-
-	// Blockchain related functions
-	GetTopBlockHashes() []string // For consensus algorithms which support forking
-	GetBlockHeaders(startingBlockHash string, endingBlockHash string) []*BlockHeader // For consensus algorithms which support forking
-	GetBlocks(startingBlockHash string, endingBlockHash string) []*protos.Block // For consensus algorithms which support forking
-	SwitchTo(blockHash string) // For consensus algorithms which support forking
-	GetBlockByNumber(uint64) []*protos.Block
-
-	// State read functions to be used for read queries
-	// Returns the most recent value for a given key
-	GetState(chaincodeID string, key string) ([]byte, error)
-	GetStateRangeScanIterator(chaincodeID string, startKey string, endKey string) RangeScanIterator
-	GetStateMultipleKeys(chaincodeID string, keys []string) ([][]byte, error)
-
-	// Return transaction or value? Possibly need both?
-	ExecuteQuery(query string) []*protos.Transaction
-
-	// CommitRawBlock accepts a raw block from consensus
-	CommitRawBlock(rawBlock *RawBlock) error
-
-	// Functions used during state transfer
+//BasicLedger captures the methods that are common across the 'raw ledger' and the 'final ledger'
+type BasicLedger interface {
+	//GetTopBlockHashes returns the hashes of the top most block in each fork.
+	GetTopBlockHashes() []string
+	//CommitBlock adds a new block
 	CommitBlock(block *protos.Block) error
+	//GetTransactionByID retrieves a transaction by id
+	GetTransactionByID(txID string) (*protos.Transaction, error)
+	//GetBlockChain returns an instance of chain that starts at the
+	GetBlockChain(topBlockHash string) (BlockChain, error)
+	//Prune prunes the blocks/transactions that satisfy the given policy
+	Prune(policy PrunePolicy) error
+}
 
-	// General functions related blockchain
+//BlockChain represents an instance of a block chain. In the case of a consensus algorithm that could cause a fork, an instance of BlockChain
+// represent one of the forks (i.e., one of the chains starting from the genesis block to the one of the top most blocks)
+type BlockChain interface {
+	GetTopBlockHash() string
 	GetBlockchainInfo() (*protos.BlockchainInfo, error)
+	GetBlockHeaders(startingBlockHash, endingBlockHash string) []*BlockHeader
+	GetBlocks(startingBlockHash, endingBlockHash string) []*protos.Block
+	GetBlockByNumber(blockNumber uint64) *protos.Block
+	GetBlocksByNumber(startingBlockNumber, endingBlockNumber uint64) []*protos.Block
 	GetBlockchainSize() uint64
 	VerifyChain(highBlock, lowBlock uint64) (uint64, error)
-
-	GetTransactionByID(txID string) (*protos.Transaction, error)
-
-	// Returns latest transactions and previous transactions in order
-	GetTransactionsForKey(chaincodeID string, key string)  (<-chan *protos.Transaction, <-chan error, error)
-
-	// This takes an interface to be defined by the engine
-	Prune({}interface) error
-
-
 }
+
 ```
 
 # Engine specific thoughts
