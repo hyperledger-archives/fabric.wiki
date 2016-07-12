@@ -30,6 +30,10 @@ The motivation for exploring a new ledger architecture is based on community fee
 Proposed API in Go pseudocode
 
 ```
+package ledger
+
+import "github.com/hyperledger/fabric/protos"
+
 // Encryptor is an interface that a ledger implementation can use for Encrypt/Decrypt the chaincode state
 type Encryptor interface {
 	Encrypt([]byte) []byte
@@ -74,16 +78,13 @@ type BlockHeader struct {
 type PrunePolicy interface {
 }
 
-type BlockRangePrunePolicy PrunePolicy
+type BlockRangePrunePolicy struct {
+	FirstBlockHash string
+	LastBlockHash  string
+}
 
 // QueryExecutor executes the queries
 // Get* methods are for supporting KV-based data model. ExecuteQuery method is for supporting a rich datamodel and query support
-//
-// TODO - Shall the KV based model be also supported via 'ExecuteQuery' method.
-// i.e., instead of invoking 'GetState', a chaincode would invoke - ExecuteQuery("GetState for myKey")
-// and instead of invoking 'GetStateRangeScanIterator', a chaincode would invoke - ExecuteQuery("GetStateRangeScanIterator for keys between startKey and endKey")
-// The benefits include the uniformity across data-models, Allowing extensible query support without requiring change in shim infrastructure.
-// However, the downside is the additional step of parsing the query
 //
 // ExecuteQuery method in the case of a rich data model is expected to support queries on
 // latest state, historical state and on the intersection of state and transactions
@@ -136,8 +137,8 @@ type ResultsIterator interface {
 
 // Ledger represents the 'final ledger'. In addition to implement the methods inherited from the BasicLedger,
 // it provides the handle to objects for querying the chaincode state and executing chaincode transactions.
-type Ledger interface {
-	BasicLedger
+type ValidatedLedger interface {
+	Ledger
 	// NewTxSimulator gives handle to a transaction simulator for given chaincode and given fork (represented by blockHash)
 	// A client can obtain more than one 'TxSimulator's for parallel execution. Any synchronization should be performed at the
 	// implementation level if required
@@ -155,6 +156,8 @@ type Ledger interface {
 	// (Does raw ledger in the case of a consensus that allow forks (e.g., PoW) make sense at all? Or practically, these consensus
 	// would always produce the final blocks that contains validated transactions).
 	CheckpointPerformed(blockHash string)
+
+	RemoveInvalidTransactions(block *protos.Block) (*protos.Block, error)
 }
 
 // RawLedger implements methods required by 'raw ledger'
@@ -164,11 +167,11 @@ type Ledger interface {
 // preparing the final block with the rmaining (i.e. valid) transactions and committing the final block (including updating the state).
 // The raw block should not be deleted as yet - until the corresponding 'final block' is included in one of the following checkpoint performed by the consensus.
 type RawLedger interface {
-	BasicLedger
+	Ledger
 }
 
-//BasicLedger captures the methods that are common across the 'raw ledger' and the 'final ledger'
-type BasicLedger interface {
+//Ledger captures the methods that are common across the 'raw ledger' and the 'final ledger'
+type Ledger interface {
 	//GetTopBlockHashes returns the hashes of the top most block in each fork.
 	GetTopBlockHashes() []string
 	//CommitBlock adds a new block
@@ -193,7 +196,6 @@ type BlockChain interface {
 	GetBlockchainSize() uint64
 	VerifyChain(highBlock, lowBlock uint64) (uint64, error)
 }
-
 ```
 
 # Engine specific thoughts
