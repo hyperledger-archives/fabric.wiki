@@ -100,6 +100,10 @@ for more information on troubleshooting and solutions.
 vagrant@ubuntu-14.04$
 ```
 
+## How do I figure out what failed?
+
+A log is generated to stdout on the terminal where you ran _vagrant up_.  If you are unable to spy or otherwise understand the error, please be sure to save it off somewhere so that you may ask a community member for help, or file a formal issue.
+
 ## Common Provisioning Problems
 
 ### Problem: Users in China lack access to some of the external repositories such as dockerproject.
