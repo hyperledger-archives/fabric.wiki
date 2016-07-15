@@ -55,7 +55,6 @@ Welcome to Ubuntu 14.04.4 LTS (GNU/Linux 3.13.0-86-generic x86_64)
   Graph this data and manage this system at:
     https://landscape.canonical.com/
 
-Last login: Fri Jul 15 14:27:13 2016 from 10.0.2.2
 ##########################################################
                        ,.-""``""-.,
                       /  ,:,;;,;,  \  DANGER DANGER
@@ -95,8 +94,8 @@ Please review the provisioning log and visit:
 
 for more information on troubleshooting and solutions.
 
-
 ##########################################################
+Last login: Fri Jul 15 14:27:13 2016 from 10.0.2.2
 vagrant@ubuntu-14.04$
 ```
 
