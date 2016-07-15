@@ -83,17 +83,18 @@ Last login: Fri Jul 15 14:27:13 2016 from 10.0.2.2
                       '-----''-----'
 ##########################################################
 
-If you can see this, something is wrong with your
-hyperledger/fabric development environment.
+If you see this notice, it means that something is wrong
+with your hyperledger/fabric development environment.
 
 Typically this indicates that something failed during
 provisioning and your environment is incomplete.  Builds,
-execution, etc, may not operate as they were intended.
+execution, etc., may not operate as they were intended.
 Please review the provisioning log and visit:
 
                 https://goo.gl/yqjRC7
 
 for more information on troubleshooting and solutions.
+
 
 ##########################################################
 vagrant@ubuntu-14.04$
