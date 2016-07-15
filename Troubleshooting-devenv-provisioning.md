@@ -15,7 +15,89 @@ vagrant@hyperledger-devenv:v0.0.10-667d977:~$
 Do not be too concerned on the exact numbers, as they change with release/commits.  However, if the prompt looks wildly different, such as "vagrant@ubuntu", something is likely wrong.
 
 ### MOTD
-More recent versions of devenv will display a very loud message-of-the-day (MOTD) upon login.
+More recent versions of devenv will display a very loud message-of-the-day (MOTD) upon login when something is wrong.  If you see a nondescript MOTD, things are probably working well:
+
+#### Example of success
+```
+$ vagrant ssh
+Welcome to Ubuntu 14.04.4 LTS (GNU/Linux 3.13.0-86-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com/
+
+  System information as of Fri Jul 15 14:27:13 UTC 2016
+
+  System load:  1.36               Processes:              93
+  Usage of /:   10.6% of 38.75GB   Users logged in:        0
+  Memory usage: 8%                 IP address for eth0:    10.0.2.15
+  Swap usage:   0%                 IP address for docker0: 172.17.0.1
+
+  Graph this data and manage this system at:
+    https://landscape.canonical.com/
+
+Last login: Fri Jul 15 14:27:13 2016 from 10.0.2.2
+vagrant@hyperledger-devenv:v0.0.10-667d977:~$
+```
+
+#### Example of failure
+```
+$ vagrant ssh
+Welcome to Ubuntu 14.04.4 LTS (GNU/Linux 3.13.0-86-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com/
+
+  System information as of Fri Jul 15 14:27:13 UTC 2016
+
+  System load:  1.36               Processes:              93
+  Usage of /:   10.6% of 38.75GB   Users logged in:        0
+  Memory usage: 8%                 IP address for eth0:    10.0.2.15
+  Swap usage:   0%                 IP address for docker0: 172.17.0.1
+
+  Graph this data and manage this system at:
+    https://landscape.canonical.com/
+
+Last login: Fri Jul 15 14:27:13 2016 from 10.0.2.2
+##########################################################
+                       ,.-""``""-.,
+                      /  ,:,;;,;,  \  DANGER DANGER
+                      \  ';';;';'  /   WILL ROBINSON...
+                       `'---;;---'`
+                       <>_==""==_<>
+                       _<<<<<>>>>>_
+                     .'____\==/____'.
+                _____|__   |__|   __|______
+              /C \\\\\\\\  |..|  //////// C\
+              \_C////////  |;;|  \\\\\\\\C_/
+                     |____o|##|o____|
+                      \ ___|~~|___ /
+                       '>--------<'
+                       {==_==_==_=}
+                       {= -=_=-_==}
+                       {=_=-}{=-=_}
+                       {=_==}{-=_=}
+                       }~~~~""~~~~{
+                  jgs  }____::____{
+                      /`    ||    `\
+                      |     ||     |
+                      |     ||     |
+                      |     ||     |
+                      '-----''-----'
+##########################################################
+
+If you can see this, something is wrong with your
+hyperledger/fabric development environment.
+
+Typically this indicates that something failed during
+provisioning and your environment is incomplete.  Builds,
+execution, etc, may not operate as they were intended.
+Please review the provisioning log and visit:
+
+                https://goo.gl/yqjRC7
+
+for more information on troubleshooting and solutions.
+
+##########################################################
+vagrant@ubuntu-14.04$
+```
 
 ## Common Provisioning Problems
 
