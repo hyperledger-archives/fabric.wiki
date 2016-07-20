@@ -2,6 +2,7 @@
 
 ## "solo" consenter
  * Simon says we already have this, via f=0 N=1.  Do we want something 'simpler' like noops 2.0, which is easier to understand, but is likely not to be crash fault tolerant etc.?
+ * There is a loopback mode in the fabric peer that could be a simple solo consenter.
 
 ## separate consensus repository
  * Binh is apparently not sold on this?
@@ -15,6 +16,7 @@
 
 ## state transfer between pbft replicas
  * Is this really necessary? Must commit on 2f+1 peers, with f failures can always find f+1 copies.
+ * encode state in checkpoint value?
 
 ## reconfiguration
  * Dynamically, at runtime
