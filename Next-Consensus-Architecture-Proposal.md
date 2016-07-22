@@ -142,7 +142,7 @@ To summarize, the consensus service ensures the following properties:
 * *Hashchain integrity.*  For any two events at correct peers `deliver(seqno-1, prevhash0, blob0)` and `deliver(seqno, prevhash, blob)`, `prevhash = HASH(seqno-1||prevhash0||blob0)`.
 * *No skipping*. If a consensus service outputs `deliver(seqno, prevhash, blob)` at a correct peer *p*, such that `seqno>0`, then *p* already delivered an event `deliver(seqno-1, prevhash0, blob0)`.
 * *No creation*. Any event `deliver(seqno, prevhash, blob)` at a correct peer must be preceded by a `broadcast(blob)` event at some (possibly distinct) peer;
-* *No duplication (optional, yet desirable)*. For any two events `broadcast(blob)` and `broadcast(blob')` with `blob!=blob'`, when two events `deliver(seqno0, prevhash0, blob)` and `deliver(seqno1, prevhash1, blob)` occur at correct peers with the same `blob`, then `seqno0==seqno1` and `prevhash0==prevhash1`.
+* *No duplication (optional, yet desirable)*. For any two events `broadcast(blob)` and `broadcast(blob')`, when two events `deliver(seqno0, prevhash0, blob)` and `deliver(seqno1, prevhash1, blob')` occur at correct peers and blob == blob', then `seqno0==seqno1` and `prevhash0==prevhash1`.
 * *Liveness*. If a correct peer invokes an event `broadcast(blob)` then every correct peer "eventually" issues an event `deliver(*, *, blob)`, where `*` denotes an arbitrary value.
 
 
