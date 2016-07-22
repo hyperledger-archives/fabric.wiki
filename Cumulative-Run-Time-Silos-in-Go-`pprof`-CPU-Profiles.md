@@ -39,4 +39,4 @@ Similarly, if one wanted to focus on all of the system overhead *not* asscoiated
 
     go tool pprof -top -ignore=runtime.goexit pprof.XXX.samples.cpu.NNN.pb.gz
     
-The `runtime.morestack` partition is self contained. High cumulative percentages recorded under `runtime.morestack` suggest that the default goroutine stack size may be too small. Modifying the default stack size currently requires modifying the source code and rebuilding the Go `runtime` package. As luck would have it, instructions for doing this happen to appear [below](#morestack).
+The `runtime.morestack` partition is self contained. High cumulative percentages recorded under `runtime.morestack` suggest that the default goroutine stack size may be too small. Modifying the default stack size currently requires modifying the source code and rebuilding the Go `runtime` package. As luck would have it, instructions for doing this happen to have been [documented](https://github.com/hyperledger/fabric/wiki/How-to-Reduce-CPU-Run-Time-Spent-in-%60runtime.morestack%60).
