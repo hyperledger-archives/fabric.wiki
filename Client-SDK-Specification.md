@@ -16,7 +16,7 @@ The alternative model would be to implement the SDK natively in Node.js and Java
 
 May 11/2016 update:
 ------------------
-The alternative model described above is preferred and now being worked on.  Even though it is more work, it is better for the end user to have a pure language model.  The 1st SDK client being worked on is for node.js and can be found in the fabric/sdk/node directory.  There is a README.md with an overall description of the API.  The interactions with membership services is working, and the transaction path is currently being worked on.  This should be complete in a couple of weeks, so you can watch fabric/sdk/node for changes.
+The alternative model described above is preferred and now being worked on.  Even though it is more work, it is better for the end user to have a pure language model.  The 1st SDK client being worked on is for node.js and can be found in the [fabric/sdk/node](https://github.com/hyperledger/fabric/tree/master/sdk/node) directory.  There is a README.md with an overall description of the API.  The interactions with membership services is working, and the transaction path is currently being worked on.  This should be complete in a couple of weeks, so you can watch fabric/sdk/node for changes.
 
 Once this is complete, hopefully others can help with the client SDK for other languages, following the node.js SDK as a model.  The desire is that other languages look much like the node.js API, except where it makes sense to diverge for some language-specific reason.
  
