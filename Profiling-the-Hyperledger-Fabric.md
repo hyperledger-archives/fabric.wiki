@@ -73,3 +73,9 @@ support profiling arbitrary peer networks.
 as part of a test. See for example the `-pprofClient` option of the
 [`busywork/counters/driver`](https://github.com/hyperledger/fabric/blob/master/tools/busywork/counters/driver)
 script.
+
+### Disclamer
+
+*All trademarks and registered trademarks that appear on this page are
+the property of their respective owners, and are used for identification
+purposes only*.
