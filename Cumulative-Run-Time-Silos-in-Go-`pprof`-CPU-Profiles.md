@@ -8,11 +8,11 @@ When the Go `pprof` profiling interrupt occurs, the profiler walks the currently
 
 Thus the total run-time is partitioned based on which routine is found at the bottom of the stack. In the following the term *silo* is used to refer to these partitions, since as we discusss below, the different silos record more-or-less independent parts of the execution of the application.
 
+*Note: Recent results from profiling test applications suggest that the information contained in this article may not be fully complete or correct, however we have found the approach described here very useful in interpreting Hyperledger fabric profiles. We will update the article as we learn more.*
+
 ## Silo Routines
 
 These are the routines that may appear at the bottom of the call stack, and which parts of the execution they register. Note that this list was derived from empirical observation of profiles and reading the Go source code, and may not be exhaustive.
-
-*Note: Recent results from profiling on System Z suggest that the information below may not be complete or correct, at least for System Z.*
 
 * `runtime.goexit` Go goroutines start with a stack context that makes it appear that the routine was called from `runtime.goexit`. This way, when the goroutine "returns to its caller" the goroutine is cleaned up and terminated. Therefore the cumulative run-time for `runtime.goexit` records all of the CPU time spent in goroutines, including the `main` program which is also executed as a goroutine.
 
