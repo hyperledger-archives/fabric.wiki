@@ -44,7 +44,7 @@ for some basic help. To get started, here is a simple script that can be used to
     go tool pprof -top $1 > $2.top
     go tool pprof -top -cum $1 > $2.cum
 ```
-You may also be interested to read the article [Cumulative Run-Time Silos in Go `pprof` CPU Profiles](#CPU-silos) which describes a way to interpret the cumulative run times reported by the `pprof` tool.
+You may also be interested to read the article [Cumulative Run-Time Silos in Go `pprof` CPU Profiles](https://github.com/hyperledger/fabric/wiki/Cumulative-Run-Time-Silos-in-Go-%60pprof%60-CPU-Profiles) which describes a way to interpret the cumulative run times reported by the `pprof` tool.
 
 <a name=other-profiling></a>
 ## Other Profiling
